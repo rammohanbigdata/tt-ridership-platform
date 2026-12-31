@@ -1,0 +1,80 @@
+# Every pull request and push: lint and the fast checks (seconds), then the unit tests on a
+# small Spark + Delta session, then a bundle check of dev and prod if workspace secrets are
+# configured. The pipeline itself runs only on Databricks.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new commit on the same branch cancels the run it replaces.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - run: pip install -r requirements.txt
+      - name: Lint
+        # Not databricks_job_entrypoint.py: it is a notebook, and dbutils and spark exist only on Databricks.
+        run: pyflakes ridership_pipeline tests pipeline_cli.py
+      - name: Jobs file matches the config
+        run: python pipeline_cli.py bundle-jobs --check
+      - name: Fast checks - config, generated jobs, cleansers (no Spark)
+        run: pytest -q tests/test_job_generator_and_config.py
+      - name: Unit tests (Spark)
+        run: pytest -q tests
+
+  bundle-validate:
+    runs-on: ubuntu-latest
+    environment: dev          # validate with the dev GitHub Environment's workspace and variables
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      SP_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      SP_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      PERSONAL_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@50445f58300e35bc0d52e91cd1831ee3c7a0e17b   # v1.34.0, pinned by commit: a moved tag cannot change what runs with the secrets
+      - name: Choose how to sign in to Databricks
+        # A service principal (OAuth) when its secrets exist, otherwise the personal token.
+        # Only one method is set, because the CLI refuses more than one.
+        run: |
+          if [ -n "$SP_CLIENT_ID" ] && [ -n "$SP_CLIENT_SECRET" ]; then
+            echo "DATABRICKS_CLIENT_ID=$SP_CLIENT_ID" >> "$GITHUB_ENV"
+            echo "DATABRICKS_CLIENT_SECRET=$SP_CLIENT_SECRET" >> "$GITHUB_ENV"
+            echo "Signing in as service principal $SP_CLIENT_ID"
+          elif [ -n "$PERSONAL_TOKEN" ]; then
+            echo "DATABRICKS_TOKEN=$PERSONAL_TOKEN" >> "$GITHUB_ENV"
+            echo "::warning::Signing in with a personal token. Add DATABRICKS_CLIENT_ID and DATABRICKS_CLIENT_SECRET to run as a service principal."
+          else
+            echo "SKIP_DATABRICKS=true" >> "$GITHUB_ENV"
+            echo "No Databricks credentials in secrets"
+          fi
+      - name: Validate bundle, dev and prod targets (skipped when no workspace secrets)
+        # Prod is validated here too, so its run_as and production-mode rules are checked on
+        # every pull request, not first at a prod deploy.
+        env:
+          ALERT_EMAIL: ${{ vars.ALERT_EMAIL || 'data-platform-alerts@example.com' }}
+        run: |
+          if [ -z "$DATABRICKS_HOST" ] || [ "$SKIP_DATABRICKS" = "true" ]; then echo "No Databricks secrets: skipping"; exit 0; fi
+          for TARGET in dev prod; do
+            VARS="--var environment=$TARGET --var alert_email=$ALERT_EMAIL"
+            if [ "$TARGET" = "prod" ]; then
+              if [ -z "$SP_CLIENT_ID" ]; then echo "No service principal: prod validation skipped"; continue; fi
+              VARS="$VARS --var run_as_service_principal=$SP_CLIENT_ID"
+            fi
+            databricks bundle validate -t "$TARGET" $VARS
+          done

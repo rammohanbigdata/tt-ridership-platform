@@ -1,0 +1,591 @@
+run_id,checked_at,layer,source,check_name,severity,status,row_count,details
+replay-2026-10-27,2026-12-30 22:53:14.109540,cleansed,clients,clients_fields_present,fail,passed,0,missing: none
+replay-2026-10-27,2026-12-30 22:53:14.856358,cleansed,clients,clients_values_castable,fail,passed,0,columns with a value that does not cast: none
+replay-2026-10-27,2026-12-30 22:53:16.151102,cleansed,clients,unique_clients_client_code,fail,passed,0,duplicated (client_code): none; a duplicate would multiply every event joined to it
+replay-2026-10-27,2026-12-30 22:53:16.487267,cleansed,clients,clients_service_dates_in_order,fail,passed,0,rows failing: service_start_date IS NULL OR service_end_date IS NULL OR service_start_date <= service_end_date
+replay-2026-10-27,2026-12-30 22:53:16.987828,cleansed,clients,ridelink_clients_have_file_prefix,fail,passed,0,no file prefix for none: add one to sources.ridelink.client_from_file_prefix in pipeline_config.yml
+replay-2026-10-27,2026-12-30 22:53:16.987870,cleansed,clients,ridelink_file_prefixes_name_known_clients,fail,passed,0,none: not a ridelink client in clients.csv
+replay-2026-10-27,2026-12-30 22:53:32.258849,cleansed,routes,routes_fields_present,fail,passed,0,missing: none
+replay-2026-10-27,2026-12-30 22:53:32.351500,cleansed,routes,routes_values_castable,fail,passed,0,columns with a value that does not cast: none
+replay-2026-10-27,2026-12-30 22:53:32.883178,cleansed,routes,unique_routes_route_id,fail,passed,0,"duplicated (client_code, route_id): none; a duplicate would multiply every event joined to it"
+replay-2026-10-27,2026-12-30 22:53:33.425763,cleansed,routes,unique_routes_route_name,fail,passed,0,"duplicated (client_code, route_name): none; a duplicate would multiply every event joined to it"
+replay-2026-10-27,2026-12-30 22:53:44.904136,cleansed,stops,stops_fields_present,fail,passed,0,missing: none
+replay-2026-10-27,2026-12-30 22:53:46.638056,cleansed,stops,stops_values_castable,fail,passed,0,columns with a value that does not cast: none
+replay-2026-10-27,2026-12-30 22:53:47.361288,cleansed,stops,unique_stops_stop_id,fail,passed,0,"duplicated (client_code, stop_id): none; a duplicate would multiply every event joined to it"
+replay-2026-10-27,2026-12-30 22:53:48.418568,cleansed,stops,stops_coordinates_in_range,fail,passed,0,rows failing: latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180
+replay-2026-10-27,2026-12-30 22:53:49.124635,cleansed,stops,stops_stop_sequence_positive,fail,passed,0,rows failing: stop_sequence > 0
+replay-2026-10-27,2026-12-30 22:54:01.697572,cleansed,vehicles,vehicles_fields_present,fail,passed,0,missing: none
+replay-2026-10-27,2026-12-30 22:54:03.623055,cleansed,vehicles,vehicles_values_castable,fail,passed,0,columns with a value that does not cast: none
+replay-2026-10-27,2026-12-30 22:54:03.964762,cleansed,vehicles,vehicles_snapshot_date_in_file_name,fail,passed,0,no YYYY-MM-DD in none: rename them like vehicles_snapshot_YYYY-MM-DD.csv
+replay-2026-10-27,2026-12-30 22:54:04.371474,cleansed,vehicles,unique_vehicles_vehicle_id_snapshot_date,fail,passed,0,"duplicated (client_code, vehicle_id, snapshot_date): none; a duplicate would multiply every event joined to it"
+replay-2026-10-27,2026-12-30 22:54:04.618267,cleansed,vehicles,vehicles_capacity_not_negative,fail,passed,0,rows failing: seated_capacity >= 0 AND standing_capacity >= 0
+replay-2026-10-27,2026-12-30 22:54:04.841223,cleansed,vehicles,vehicles_capacity_above_zero,fail,passed,0,rows failing: seated_capacity + standing_capacity > 0
+replay-2026-10-27,2026-12-30 22:54:08.235321,cleansed,vehicles,vehicles_keys_with_history,info,passed,0,"extra versions: a real change, kept as history"
+replay-2026-10-27,2026-12-30 22:54:17.983006,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-10-27,2026-12-30 22:54:18.391484,cleansed,shuttleops,new_field_door_id_present,info,passed,0,announced by the source and added to the contract
+replay-2026-10-27,2026-12-30 22:54:28.997083,cleansed,shuttleops,rows_read,info,passed,0,1601 new bronze rows
+replay-2026-10-27,2026-12-30 22:54:29.679752,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,14,same event delivered more than once in this batch
+replay-2026-10-27,2026-12-30 22:54:29.679781,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-10-27,2026-12-30 22:54:29.679805,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-10-27,2026-12-30 22:54:30.459663,cleansed,shuttleops,late_rows,info,passed,0,arrived 2+ days after service date
+replay-2026-10-27,2026-12-30 22:54:34.232132,cleansed,shuttleops,unknown_vehicle,warn,passed,0,
+replay-2026-10-27,2026-12-30 22:54:35.226669,cleansed,shuttleops,counts_sent_as_text,warn,passed,0,"type drift, values cast safely"
+replay-2026-10-27,2026-12-30 22:54:35.575422,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,flagged,1,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-10-27,2026-12-30 22:54:35.857318,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-10-27,2026-12-30 22:54:36.201914,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,22,nearest stop on route within 150 m
+replay-2026-10-27,2026-12-30 22:55:02.057427,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-10-27,2026-12-30 22:55:02.057480,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-10-27,2026-12-30 22:55:04.960910,cleansed,ridelink,rows_read,info,passed,0,224 new bronze rows
+replay-2026-10-27,2026-12-30 22:55:05.376729,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,4,same event delivered more than once in this batch
+replay-2026-10-27,2026-12-30 22:55:05.376757,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-10-27,2026-12-30 22:55:05.376779,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-10-27,2026-12-30 22:55:05.950811,cleansed,ridelink,late_rows,info,passed,0,arrived 2+ days after service date
+replay-2026-10-27,2026-12-30 22:55:06.604227,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-10-27,2026-12-30 22:55:06.721073,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,47,left-padded to 4 characters
+replay-2026-10-27,2026-12-30 22:55:06.851228,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-10-27,2026-12-30 22:55:06.998349,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-10-27,2026-12-30 22:55:07.159709,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-10-27,2026-12-30 22:55:07.762820,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-10-27,2026-12-30 22:55:23.571103,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-10-27,2026-12-30 22:55:25.130957,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-10-27,2026-12-30 22:55:43.980060,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-10-27,2026-12-30 22:55:44.875627,curated,reconciliation,incomplete_trips,warn,flagged,45,of 288 trips; late data may complete them
+replay-2026-10-27,2026-12-30 22:55:44.875653,curated,reconciliation,over_capacity_visits,info,flagged,27,real crowding signal; not capped
+replay-2026-10-27,2026-12-30 22:55:45.453504,curated,reconciliation,negative_load_visits,warn,flagged,49,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-10-28,2026-12-30 22:56:00.583286,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-28,2026-12-30 22:56:02.337170,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-28,2026-12-30 22:56:04.878753,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-28,2026-12-30 22:56:06.845309,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-28,2026-12-30 22:56:11.587775,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-10-28,2026-12-30 22:56:11.996131,cleansed,shuttleops,new_field_door_id_present,info,passed,0,announced by the source and added to the contract
+replay-2026-10-28,2026-12-30 22:56:20.018770,cleansed,shuttleops,rows_read,info,passed,0,1619 new bronze rows
+replay-2026-10-28,2026-12-30 22:56:20.384925,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,14,same event delivered more than once in this batch
+replay-2026-10-28,2026-12-30 22:56:20.384996,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-10-28,2026-12-30 22:56:20.385045,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-10-28,2026-12-30 22:56:22.772128,cleansed,shuttleops,late_rows,info,flagged,17,arrived 2+ days after service date
+replay-2026-10-28,2026-12-30 22:56:25.234112,cleansed,shuttleops,unknown_vehicle,warn,passed,0,
+replay-2026-10-28,2026-12-30 22:56:25.488145,cleansed,shuttleops,counts_sent_as_text,warn,passed,0,"type drift, values cast safely"
+replay-2026-10-28,2026-12-30 22:56:25.672581,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,passed,0,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-10-28,2026-12-30 22:56:25.943708,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-10-28,2026-12-30 22:56:26.205386,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,18,nearest stop on route within 150 m
+replay-2026-10-28,2026-12-30 22:56:48.715112,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-10-28,2026-12-30 22:56:48.715154,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-10-28,2026-12-30 22:56:52.088386,cleansed,ridelink,rows_read,info,passed,0,224 new bronze rows
+replay-2026-10-28,2026-12-30 22:56:52.393381,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,4,same event delivered more than once in this batch
+replay-2026-10-28,2026-12-30 22:56:52.393446,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-10-28,2026-12-30 22:56:52.393492,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-10-28,2026-12-30 22:56:52.565555,cleansed,ridelink,late_rows,info,flagged,1,arrived 2+ days after service date
+replay-2026-10-28,2026-12-30 22:56:53.225594,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-10-28,2026-12-30 22:56:53.535993,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,56,left-padded to 4 characters
+replay-2026-10-28,2026-12-30 22:56:53.781719,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-10-28,2026-12-30 22:56:53.984879,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-10-28,2026-12-30 22:56:54.137188,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-10-28,2026-12-30 22:56:54.852698,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-10-28,2026-12-30 22:57:07.450782,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-10-28,2026-12-30 22:57:09.295004,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-10-28,2026-12-30 22:57:28.778674,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-10-28,2026-12-30 22:57:29.497414,curated,reconciliation,incomplete_trips,warn,flagged,83,of 576 trips; late data may complete them
+replay-2026-10-28,2026-12-30 22:57:29.497528,curated,reconciliation,over_capacity_visits,info,flagged,47,real crowding signal; not capped
+replay-2026-10-28,2026-12-30 22:57:29.783181,curated,reconciliation,negative_load_visits,warn,flagged,113,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-10-29,2026-12-30 22:57:36.945873,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-29,2026-12-30 22:57:39.377878,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-29,2026-12-30 22:57:41.559224,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-29,2026-12-30 22:57:43.472702,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-29,2026-12-30 22:57:47.445920,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-10-29,2026-12-30 22:57:47.620282,cleansed,shuttleops,new_field_door_id_present,info,passed,0,announced by the source and added to the contract
+replay-2026-10-29,2026-12-30 22:57:53.908964,cleansed,shuttleops,rows_read,info,passed,0,1633 new bronze rows
+replay-2026-10-29,2026-12-30 22:57:54.543412,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,12,same event delivered more than once in this batch
+replay-2026-10-29,2026-12-30 22:57:54.543448,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-10-29,2026-12-30 22:57:54.543475,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-10-29,2026-12-30 22:57:55.037178,cleansed,shuttleops,late_rows,info,flagged,38,arrived 2+ days after service date
+replay-2026-10-29,2026-12-30 22:57:56.339110,cleansed,shuttleops,unknown_vehicle,warn,passed,0,
+replay-2026-10-29,2026-12-30 22:57:56.677147,cleansed,shuttleops,counts_sent_as_text,warn,passed,0,"type drift, values cast safely"
+replay-2026-10-29,2026-12-30 22:57:56.880737,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,passed,0,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-10-29,2026-12-30 22:57:57.214582,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-10-29,2026-12-30 22:57:57.521427,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,26,nearest stop on route within 150 m
+replay-2026-10-29,2026-12-30 22:58:20.759290,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-10-29,2026-12-30 22:58:20.759331,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-10-29,2026-12-30 22:58:24.656965,cleansed,ridelink,rows_read,info,passed,0,224 new bronze rows
+replay-2026-10-29,2026-12-30 22:58:24.962997,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,5,same event delivered more than once in this batch
+replay-2026-10-29,2026-12-30 22:58:24.963092,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-10-29,2026-12-30 22:58:24.963138,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-10-29,2026-12-30 22:58:25.155803,cleansed,ridelink,late_rows,info,flagged,3,arrived 2+ days after service date
+replay-2026-10-29,2026-12-30 22:58:25.841993,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-10-29,2026-12-30 22:58:25.978294,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,63,left-padded to 4 characters
+replay-2026-10-29,2026-12-30 22:58:26.111461,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-10-29,2026-12-30 22:58:26.234964,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-10-29,2026-12-30 22:58:26.366900,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-10-29,2026-12-30 22:58:27.056423,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-10-29,2026-12-30 22:58:46.040662,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-10-29,2026-12-30 22:58:48.513357,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-10-29,2026-12-30 22:59:10.347585,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-10-29,2026-12-30 22:59:11.684971,curated,reconciliation,incomplete_trips,warn,flagged,112,of 864 trips; late data may complete them
+replay-2026-10-29,2026-12-30 22:59:11.685020,curated,reconciliation,over_capacity_visits,info,flagged,63,real crowding signal; not capped
+replay-2026-10-29,2026-12-30 22:59:11.876131,curated,reconciliation,negative_load_visits,warn,flagged,166,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-10-30,2026-12-30 22:59:19.564288,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-30,2026-12-30 22:59:21.226304,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-30,2026-12-30 22:59:22.445382,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-30,2026-12-30 22:59:24.541923,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-30,2026-12-30 22:59:28.864471,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-10-30,2026-12-30 22:59:29.335930,cleansed,shuttleops,new_field_door_id_present,info,passed,0,announced by the source and added to the contract
+replay-2026-10-30,2026-12-30 22:59:39.478605,cleansed,shuttleops,rows_read,info,passed,0,1629 new bronze rows
+replay-2026-10-30,2026-12-30 22:59:40.635938,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,11,same event delivered more than once in this batch
+replay-2026-10-30,2026-12-30 22:59:40.636079,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-10-30,2026-12-30 22:59:40.636118,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-10-30,2026-12-30 22:59:41.357938,cleansed,shuttleops,late_rows,info,flagged,37,arrived 2+ days after service date
+replay-2026-10-30,2026-12-30 22:59:43.475742,cleansed,shuttleops,unknown_vehicle,warn,passed,0,
+replay-2026-10-30,2026-12-30 22:59:43.837694,cleansed,shuttleops,counts_sent_as_text,warn,passed,0,"type drift, values cast safely"
+replay-2026-10-30,2026-12-30 22:59:43.994905,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,passed,0,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-10-30,2026-12-30 22:59:44.159708,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-10-30,2026-12-30 22:59:44.371667,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,19,nearest stop on route within 150 m
+replay-2026-10-30,2026-12-30 23:00:08.780357,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-10-30,2026-12-30 23:00:08.780396,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-10-30,2026-12-30 23:00:11.968838,cleansed,ridelink,rows_read,info,passed,0,220 new bronze rows
+replay-2026-10-30,2026-12-30 23:00:12.185728,cleansed,ridelink,duplicate_deliveries_removed,warn,passed,0,same event delivered more than once in this batch
+replay-2026-10-30,2026-12-30 23:00:12.185806,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-10-30,2026-12-30 23:00:12.185835,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-10-30,2026-12-30 23:00:12.348298,cleansed,ridelink,late_rows,info,flagged,3,arrived 2+ days after service date
+replay-2026-10-30,2026-12-30 23:00:12.989623,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-10-30,2026-12-30 23:00:13.136604,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,59,left-padded to 4 characters
+replay-2026-10-30,2026-12-30 23:00:13.339370,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-10-30,2026-12-30 23:00:13.463029,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-10-30,2026-12-30 23:00:13.628833,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-10-30,2026-12-30 23:00:14.415895,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-10-30,2026-12-30 23:00:33.965626,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-10-30,2026-12-30 23:00:35.413983,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-10-30,2026-12-30 23:00:53.814004,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-10-30,2026-12-30 23:00:54.992043,curated,reconciliation,incomplete_trips,warn,flagged,143,of 1152 trips; late data may complete them
+replay-2026-10-30,2026-12-30 23:00:54.992071,curated,reconciliation,over_capacity_visits,info,flagged,97,real crowding signal; not capped
+replay-2026-10-30,2026-12-30 23:00:55.246898,curated,reconciliation,negative_load_visits,warn,flagged,205,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-10-31,2026-12-30 23:01:02.383421,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-31,2026-12-30 23:01:04.271692,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-31,2026-12-30 23:01:05.603285,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-31,2026-12-30 23:01:06.856010,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-10-31,2026-12-30 23:01:11.164215,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-10-31,2026-12-30 23:01:11.455547,cleansed,shuttleops,new_field_door_id_present,info,passed,0,announced by the source and added to the contract
+replay-2026-10-31,2026-12-30 23:01:17.298157,cleansed,shuttleops,rows_read,info,passed,0,1641 new bronze rows
+replay-2026-10-31,2026-12-30 23:01:17.610335,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,19,same event delivered more than once in this batch
+replay-2026-10-31,2026-12-30 23:01:17.610368,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-10-31,2026-12-30 23:01:17.610392,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-10-31,2026-12-30 23:01:17.836229,cleansed,shuttleops,late_rows,info,flagged,45,arrived 2+ days after service date
+replay-2026-10-31,2026-12-30 23:01:18.595599,cleansed,shuttleops,unknown_vehicle,warn,passed,0,
+replay-2026-10-31,2026-12-30 23:01:18.722741,cleansed,shuttleops,counts_sent_as_text,warn,passed,0,"type drift, values cast safely"
+replay-2026-10-31,2026-12-30 23:01:18.843942,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,flagged,1,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-10-31,2026-12-30 23:01:19.169053,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-10-31,2026-12-30 23:01:19.479041,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,15,nearest stop on route within 150 m
+replay-2026-10-31,2026-12-30 23:01:42.435579,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-10-31,2026-12-30 23:01:42.435646,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-10-31,2026-12-30 23:01:46.203211,cleansed,ridelink,rows_read,info,passed,0,242 new bronze rows
+replay-2026-10-31,2026-12-30 23:01:46.444968,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,3,same event delivered more than once in this batch
+replay-2026-10-31,2026-12-30 23:01:46.445010,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-10-31,2026-12-30 23:01:46.445038,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-10-31,2026-12-30 23:01:46.658853,cleansed,ridelink,late_rows,info,flagged,6,arrived 2+ days after service date
+replay-2026-10-31,2026-12-30 23:01:47.397521,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-10-31,2026-12-30 23:01:47.553183,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,55,left-padded to 4 characters
+replay-2026-10-31,2026-12-30 23:01:47.668897,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-10-31,2026-12-30 23:01:47.776678,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-10-31,2026-12-30 23:01:47.932511,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-10-31,2026-12-30 23:01:48.635506,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-10-31,2026-12-30 23:02:01.799346,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-10-31,2026-12-30 23:02:03.030318,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-10-31,2026-12-30 23:02:17.380319,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-10-31,2026-12-30 23:02:18.436058,curated,reconciliation,incomplete_trips,warn,flagged,166,of 1443 trips; late data may complete them
+replay-2026-10-31,2026-12-30 23:02:18.436137,curated,reconciliation,over_capacity_visits,info,flagged,124,real crowding signal; not capped
+replay-2026-10-31,2026-12-30 23:02:18.637286,curated,reconciliation,negative_load_visits,warn,flagged,242,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-11-01,2026-12-30 23:02:24.743135,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-01,2026-12-30 23:02:26.400143,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-01,2026-12-30 23:02:27.767761,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-01,2026-12-30 23:02:28.834374,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-01,2026-12-30 23:02:32.844769,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-11-01,2026-12-30 23:02:33.009474,cleansed,shuttleops,new_field_door_id_present,info,passed,0,announced by the source and added to the contract
+replay-2026-11-01,2026-12-30 23:02:43.186050,cleansed,shuttleops,rows_read,info,passed,0,1169 new bronze rows
+replay-2026-11-01,2026-12-30 23:02:43.676971,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,7,same event delivered more than once in this batch
+replay-2026-11-01,2026-12-30 23:02:43.677032,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-01,2026-12-30 23:02:43.677059,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-01,2026-12-30 23:02:44.371147,cleansed,shuttleops,late_rows,info,flagged,66,arrived 2+ days after service date
+replay-2026-11-01,2026-12-30 23:02:45.889330,cleansed,shuttleops,unknown_vehicle,warn,passed,0,
+replay-2026-11-01,2026-12-30 23:02:46.082038,cleansed,shuttleops,counts_sent_as_text,warn,passed,0,"type drift, values cast safely"
+replay-2026-11-01,2026-12-30 23:02:46.259027,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,passed,0,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-11-01,2026-12-30 23:02:46.427729,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-11-01,2026-12-30 23:02:46.555284,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,12,nearest stop on route within 150 m
+replay-2026-11-01,2026-12-30 23:03:13.127707,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-11-01,2026-12-30 23:03:13.127762,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-11-01,2026-12-30 23:03:17.708079,cleansed,ridelink,rows_read,info,passed,0,271 new bronze rows
+replay-2026-11-01,2026-12-30 23:03:18.025319,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,7,same event delivered more than once in this batch
+replay-2026-11-01,2026-12-30 23:03:18.025351,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-01,2026-12-30 23:03:18.025374,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-01,2026-12-30 23:03:18.195323,cleansed,ridelink,late_rows,info,flagged,6,arrived 2+ days after service date
+replay-2026-11-01,2026-12-30 23:03:18.737964,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-11-01,2026-12-30 23:03:18.845134,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,65,left-padded to 4 characters
+replay-2026-11-01,2026-12-30 23:03:18.946023,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-11-01,2026-12-30 23:03:19.044945,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-11-01,2026-12-30 23:03:19.226359,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-11-01,2026-12-30 23:03:19.732019,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-11-01,2026-12-30 23:03:33.452354,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-11-01,2026-12-30 23:03:35.159782,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-11-01,2026-12-30 23:03:58.253228,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-11-01,2026-12-30 23:03:59.949245,curated,reconciliation,incomplete_trips,warn,flagged,142,of 1658 trips; late data may complete them
+replay-2026-11-01,2026-12-30 23:03:59.949284,curated,reconciliation,over_capacity_visits,info,flagged,152,real crowding signal; not capped
+replay-2026-11-01,2026-12-30 23:04:00.201745,curated,reconciliation,negative_load_visits,warn,flagged,225,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-11-02,2026-12-30 23:04:06.718425,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-02,2026-12-30 23:04:07.970969,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-02,2026-12-30 23:04:09.090019,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-02,2026-12-30 23:04:14.554513,cleansed,vehicles,vehicles_fields_present,fail,passed,0,missing: none
+replay-2026-11-02,2026-12-30 23:04:16.078809,cleansed,vehicles,vehicles_values_castable,fail,passed,0,columns with a value that does not cast: none
+replay-2026-11-02,2026-12-30 23:04:16.459609,cleansed,vehicles,vehicles_snapshot_date_in_file_name,fail,passed,0,no YYYY-MM-DD in none: rename them like vehicles_snapshot_YYYY-MM-DD.csv
+replay-2026-11-02,2026-12-30 23:04:17.034073,cleansed,vehicles,unique_vehicles_vehicle_id_snapshot_date,fail,passed,0,"duplicated (client_code, vehicle_id, snapshot_date): none; a duplicate would multiply every event joined to it"
+replay-2026-11-02,2026-12-30 23:04:17.482564,cleansed,vehicles,vehicles_capacity_not_negative,fail,passed,0,rows failing: seated_capacity >= 0 AND standing_capacity >= 0
+replay-2026-11-02,2026-12-30 23:04:17.830801,cleansed,vehicles,vehicles_capacity_above_zero,fail,passed,0,rows failing: seated_capacity + standing_capacity > 0
+replay-2026-11-02,2026-12-30 23:04:19.969578,cleansed,vehicles,vehicles_keys_with_history,info,flagged,1,"extra versions: a real change, kept as history"
+replay-2026-11-02,2026-12-30 23:04:32.589632,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-11-02,2026-12-30 23:04:32.786250,cleansed,shuttleops,new_field_door_id_present,info,passed,0,announced by the source and added to the contract
+replay-2026-11-02,2026-12-30 23:04:39.072384,cleansed,shuttleops,rows_read,info,passed,0,1165 new bronze rows
+replay-2026-11-02,2026-12-30 23:04:39.704935,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,13,same event delivered more than once in this batch
+replay-2026-11-02,2026-12-30 23:04:39.705159,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-02,2026-12-30 23:04:39.705383,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-02,2026-12-30 23:04:40.539949,cleansed,shuttleops,late_rows,info,flagged,54,arrived 2+ days after service date
+replay-2026-11-02,2026-12-30 23:04:46.663128,cleansed,shuttleops,unknown_vehicle,warn,passed,0,
+replay-2026-11-02,2026-12-30 23:04:47.595969,cleansed,shuttleops,counts_sent_as_text,warn,passed,0,"type drift, values cast safely"
+replay-2026-11-02,2026-12-30 23:04:48.065598,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,passed,0,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-11-02,2026-12-30 23:04:48.510614,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-11-02,2026-12-30 23:04:48.693022,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,12,nearest stop on route within 150 m
+replay-2026-11-02,2026-12-30 23:05:09.672860,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-11-02,2026-12-30 23:05:09.672924,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-11-02,2026-12-30 23:05:13.149992,cleansed,ridelink,rows_read,info,passed,0,243 new bronze rows
+replay-2026-11-02,2026-12-30 23:05:13.338540,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,1,same event delivered more than once in this batch
+replay-2026-11-02,2026-12-30 23:05:13.338572,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-02,2026-12-30 23:05:13.338598,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-02,2026-12-30 23:05:13.595953,cleansed,ridelink,late_rows,info,flagged,3,arrived 2+ days after service date
+replay-2026-11-02,2026-12-30 23:05:14.041737,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-11-02,2026-12-30 23:05:16.253435,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,55,left-padded to 4 characters
+replay-2026-11-02,2026-12-30 23:05:17.164718,cleansed,ridelink,ambiguous_dst_local_time,warn,flagged,9,fall-back hour; first occurrence assumed
+replay-2026-11-02,2026-12-30 23:05:17.299914,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-11-02,2026-12-30 23:05:17.402196,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-11-02,2026-12-30 23:05:17.871654,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-11-02,2026-12-30 23:05:29.556816,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-11-02,2026-12-30 23:05:30.540634,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-11-02,2026-12-30 23:05:45.664559,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-11-02,2026-12-30 23:05:46.435204,curated,reconciliation,incomplete_trips,warn,flagged,129,of 1870 trips; late data may complete them
+replay-2026-11-02,2026-12-30 23:05:46.435230,curated,reconciliation,over_capacity_visits,info,flagged,174,real crowding signal; not capped
+replay-2026-11-02,2026-12-30 23:05:46.561310,curated,reconciliation,negative_load_visits,warn,flagged,237,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-11-03,2026-12-30 23:05:52.022231,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-03,2026-12-30 23:05:53.349118,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-03,2026-12-30 23:05:54.227487,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-03,2026-12-30 23:05:55.441672,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-03,2026-12-30 23:05:58.553276,cleansed,invoices,invoices_fields_present,fail,passed,0,missing: none
+replay-2026-11-03,2026-12-30 23:05:59.404662,cleansed,invoices,invoices_values_castable,fail,passed,0,columns with a value that does not cast: none
+replay-2026-11-03,2026-12-30 23:05:59.775346,cleansed,invoices,unique_invoices_service_month,fail,passed,0,"duplicated (client_code, service_month): none; a duplicate would multiply every event joined to it"
+replay-2026-11-03,2026-12-30 23:05:59.993694,cleansed,invoices,invoices_boardings_and_rate_valid,fail,passed,0,rows failing: billed_boardings >= 0 AND rate_per_boarding > 0
+replay-2026-11-03,2026-12-30 23:06:00.136124,cleansed,invoices,invoices_service_month_is_yyyy_mm,fail,passed,0,rows failing: service_month RLIKE '^[0-9]{4}-(0[1-9]|1[0-2])$'
+replay-2026-11-03,2026-12-30 23:06:05.786718,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-11-03,2026-12-30 23:06:05.928422,cleansed,shuttleops,new_field_door_id_present,info,flagged,1636,announced by the source and added to the contract
+replay-2026-11-03,2026-12-30 23:06:14.670186,cleansed,shuttleops,rows_read,info,passed,0,1643 new bronze rows
+replay-2026-11-03,2026-12-30 23:06:15.073502,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,10,same event delivered more than once in this batch
+replay-2026-11-03,2026-12-30 23:06:15.073531,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-03,2026-12-30 23:06:15.073553,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-03,2026-12-30 23:06:15.506710,cleansed,shuttleops,late_rows,info,flagged,49,arrived 2+ days after service date
+replay-2026-11-03,2026-12-30 23:06:16.270305,cleansed,shuttleops,unknown_vehicle,warn,passed,0,
+replay-2026-11-03,2026-12-30 23:06:16.380786,cleansed,shuttleops,counts_sent_as_text,warn,flagged,92,"type drift, values cast safely"
+replay-2026-11-03,2026-12-30 23:06:16.483537,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,flagged,2,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-11-03,2026-12-30 23:06:16.614447,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-11-03,2026-12-30 23:06:16.713211,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,23,nearest stop on route within 150 m
+replay-2026-11-03,2026-12-30 23:06:30.082491,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-11-03,2026-12-30 23:06:30.082526,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-11-03,2026-12-30 23:06:34.097407,cleansed,ridelink,rows_read,info,passed,0,230 new bronze rows
+replay-2026-11-03,2026-12-30 23:06:34.334344,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,2,same event delivered more than once in this batch
+replay-2026-11-03,2026-12-30 23:06:34.334367,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-03,2026-12-30 23:06:34.334387,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-03,2026-12-30 23:06:34.480890,cleansed,ridelink,late_rows,info,flagged,9,arrived 2+ days after service date
+replay-2026-11-03,2026-12-30 23:06:36.542923,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-11-03,2026-12-30 23:06:37.327899,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,54,left-padded to 4 characters
+replay-2026-11-03,2026-12-30 23:06:37.470106,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-11-03,2026-12-30 23:06:37.550024,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-11-03,2026-12-30 23:06:37.622033,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-11-03,2026-12-30 23:06:38.259307,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-11-03,2026-12-30 23:06:50.844395,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-11-03,2026-12-30 23:06:51.800938,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-11-03,2026-12-30 23:07:11.356408,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-11-03,2026-12-30 23:07:11.949822,curated,reconciliation,closed_month_unchanged,fail,passed,0,closed billing must equal the invoice
+replay-2026-11-03,2026-12-30 23:07:13.153433,curated,reconciliation,billing_reconciles,warn,passed,0,current - closed - late adjustments should be 0
+replay-2026-11-03,2026-12-30 23:07:13.530453,curated,reconciliation,late_boardings_after_close,info,passed,0,"shown to Finance as adjustments, closed month untouched"
+replay-2026-11-03,2026-12-30 23:07:14.162921,curated,reconciliation,incomplete_trips,warn,flagged,129,of 2158 trips; late data may complete them
+replay-2026-11-03,2026-12-30 23:07:14.162950,curated,reconciliation,over_capacity_visits,info,flagged,193,real crowding signal; not capped
+replay-2026-11-03,2026-12-30 23:07:14.359893,curated,reconciliation,negative_load_visits,warn,flagged,255,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-11-04,2026-12-30 23:07:20.579699,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-04,2026-12-30 23:07:21.684638,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-04,2026-12-30 23:07:22.762809,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-04,2026-12-30 23:07:23.916402,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-04,2026-12-30 23:07:24.731221,cleansed,invoices,invoices_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-04,2026-12-30 23:07:28.106732,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-11-04,2026-12-30 23:07:28.265336,cleansed,shuttleops,new_field_door_id_present,info,flagged,1639,announced by the source and added to the contract
+replay-2026-11-04,2026-12-30 23:07:35.341211,cleansed,shuttleops,rows_read,info,passed,0,1639 new bronze rows
+replay-2026-11-04,2026-12-30 23:07:35.748838,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,15,same event delivered more than once in this batch
+replay-2026-11-04,2026-12-30 23:07:35.748875,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-04,2026-12-30 23:07:35.748899,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-04,2026-12-30 23:07:36.207931,cleansed,shuttleops,late_rows,info,flagged,43,arrived 2+ days after service date
+replay-2026-11-04,2026-12-30 23:07:37.120929,cleansed,shuttleops,unknown_vehicle,warn,passed,0,
+replay-2026-11-04,2026-12-30 23:07:37.373652,cleansed,shuttleops,counts_sent_as_text,warn,flagged,77,"type drift, values cast safely"
+replay-2026-11-04,2026-12-30 23:07:37.515234,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,passed,0,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-11-04,2026-12-30 23:07:37.696472,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-11-04,2026-12-30 23:07:37.803421,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,24,nearest stop on route within 150 m
+replay-2026-11-04,2026-12-30 23:07:51.167109,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-11-04,2026-12-30 23:07:51.167142,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-11-04,2026-12-30 23:07:53.647106,cleansed,ridelink,rows_read,info,passed,0,222 new bronze rows
+replay-2026-11-04,2026-12-30 23:07:53.855176,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,4,same event delivered more than once in this batch
+replay-2026-11-04,2026-12-30 23:07:53.855204,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-04,2026-12-30 23:07:53.855227,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-04,2026-12-30 23:07:54.126333,cleansed,ridelink,late_rows,info,flagged,8,arrived 2+ days after service date
+replay-2026-11-04,2026-12-30 23:07:54.600995,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-11-04,2026-12-30 23:07:54.775470,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,62,left-padded to 4 characters
+replay-2026-11-04,2026-12-30 23:07:54.861172,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-11-04,2026-12-30 23:07:54.919817,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-11-04,2026-12-30 23:07:54.976281,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-11-04,2026-12-30 23:07:55.189295,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-11-04,2026-12-30 23:08:03.058526,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-11-04,2026-12-30 23:08:04.057794,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-11-04,2026-12-30 23:08:19.048582,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-11-04,2026-12-30 23:08:19.499509,curated,reconciliation,closed_month_unchanged,fail,passed,0,closed billing must equal the invoice
+replay-2026-11-04,2026-12-30 23:08:20.464599,curated,reconciliation,billing_reconciles,warn,passed,0,current - closed - late adjustments should be 0
+replay-2026-11-04,2026-12-30 23:08:20.817676,curated,reconciliation,late_boardings_after_close,info,flagged,80,"shown to Finance as adjustments, closed month untouched"
+replay-2026-11-04,2026-12-30 23:08:21.381510,curated,reconciliation,incomplete_trips,warn,flagged,152,of 2446 trips; late data may complete them
+replay-2026-11-04,2026-12-30 23:08:21.381588,curated,reconciliation,over_capacity_visits,info,flagged,212,real crowding signal; not capped
+replay-2026-11-04,2026-12-30 23:08:21.569501,curated,reconciliation,negative_load_visits,warn,flagged,286,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-11-05,2026-12-30 23:08:27.799919,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-05,2026-12-30 23:08:32.737632,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-05,2026-12-30 23:08:34.031782,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-05,2026-12-30 23:08:35.062867,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-05,2026-12-30 23:08:35.973183,cleansed,invoices,invoices_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-05,2026-12-30 23:08:39.980346,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-11-05,2026-12-30 23:08:40.121763,cleansed,shuttleops,new_field_door_id_present,info,flagged,1632,announced by the source and added to the contract
+replay-2026-11-05,2026-12-30 23:08:45.885718,cleansed,shuttleops,rows_read,info,passed,0,1632 new bronze rows
+replay-2026-11-05,2026-12-30 23:08:46.473821,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,15,same event delivered more than once in this batch
+replay-2026-11-05,2026-12-30 23:08:46.473932,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-05,2026-12-30 23:08:46.473963,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-05,2026-12-30 23:08:46.715075,cleansed,shuttleops,late_rows,info,flagged,42,arrived 2+ days after service date
+replay-2026-11-05,2026-12-30 23:08:47.473273,cleansed,shuttleops,unknown_vehicle,warn,flagged,118,"HHS 9999: 118 visits, 282 boardings (kept, billed)"
+replay-2026-11-05,2026-12-30 23:08:47.560140,cleansed,shuttleops,counts_sent_as_text,warn,flagged,67,"type drift, values cast safely"
+replay-2026-11-05,2026-12-30 23:08:47.693176,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,passed,0,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-11-05,2026-12-30 23:08:47.817344,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-11-05,2026-12-30 23:08:47.979203,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,19,nearest stop on route within 150 m
+replay-2026-11-05,2026-12-30 23:09:10.178416,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-11-05,2026-12-30 23:09:10.178597,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-11-05,2026-12-30 23:09:13.047223,cleansed,ridelink,rows_read,info,passed,0,240 new bronze rows
+replay-2026-11-05,2026-12-30 23:09:13.208201,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,3,same event delivered more than once in this batch
+replay-2026-11-05,2026-12-30 23:09:13.208236,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-05,2026-12-30 23:09:13.208258,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-05,2026-12-30 23:09:13.332242,cleansed,ridelink,late_rows,info,flagged,15,arrived 2+ days after service date
+replay-2026-11-05,2026-12-30 23:09:13.758973,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-11-05,2026-12-30 23:09:13.823037,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,53,left-padded to 4 characters
+replay-2026-11-05,2026-12-30 23:09:13.890616,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-11-05,2026-12-30 23:09:13.968347,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-11-05,2026-12-30 23:09:15.753340,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-11-05,2026-12-30 23:09:17.558640,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-11-05,2026-12-30 23:09:31.487004,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-11-05,2026-12-30 23:09:32.666073,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-11-05,2026-12-30 23:09:48.263174,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-11-05,2026-12-30 23:09:48.606985,curated,reconciliation,closed_month_unchanged,fail,passed,0,closed billing must equal the invoice
+replay-2026-11-05,2026-12-30 23:09:49.708035,curated,reconciliation,billing_reconciles,warn,passed,0,current - closed - late adjustments should be 0
+replay-2026-11-05,2026-12-30 23:09:50.175360,curated,reconciliation,late_boardings_after_close,info,flagged,124,"shown to Finance as adjustments, closed month untouched"
+replay-2026-11-05,2026-12-30 23:09:50.884023,curated,reconciliation,incomplete_trips,warn,flagged,163,of 2734 trips; late data may complete them
+replay-2026-11-05,2026-12-30 23:09:50.884049,curated,reconciliation,over_capacity_visits,info,flagged,228,real crowding signal; not capped
+replay-2026-11-05,2026-12-30 23:09:51.036762,curated,reconciliation,negative_load_visits,warn,flagged,337,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-11-06,2026-12-30 23:10:01.387657,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-06,2026-12-30 23:10:03.323564,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-06,2026-12-30 23:10:04.461006,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-06,2026-12-30 23:10:05.195020,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-06,2026-12-30 23:10:06.189377,cleansed,invoices,invoices_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-06,2026-12-30 23:10:11.449291,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-11-06,2026-12-30 23:10:11.684984,cleansed,shuttleops,new_field_door_id_present,info,flagged,1667,announced by the source and added to the contract
+replay-2026-11-06,2026-12-30 23:10:15.454046,cleansed,shuttleops,rows_read,info,passed,0,1667 new bronze rows
+replay-2026-11-06,2026-12-30 23:10:15.659841,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,15,same event delivered more than once in this batch
+replay-2026-11-06,2026-12-30 23:10:15.659868,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-06,2026-12-30 23:10:15.659890,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-06,2026-12-30 23:10:15.816355,cleansed,shuttleops,late_rows,info,flagged,72,arrived 2+ days after service date
+replay-2026-11-06,2026-12-30 23:10:16.307637,cleansed,shuttleops,unknown_vehicle,warn,passed,0,
+replay-2026-11-06,2026-12-30 23:10:16.401188,cleansed,shuttleops,counts_sent_as_text,warn,flagged,85,"type drift, values cast safely"
+replay-2026-11-06,2026-12-30 23:10:16.477149,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,flagged,1,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-11-06,2026-12-30 23:10:16.616315,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-11-06,2026-12-30 23:10:16.715248,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,26,nearest stop on route within 150 m
+replay-2026-11-06,2026-12-30 23:10:35.086448,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-11-06,2026-12-30 23:10:35.086486,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-11-06,2026-12-30 23:10:37.475291,cleansed,ridelink,rows_read,info,passed,0,226 new bronze rows
+replay-2026-11-06,2026-12-30 23:10:37.690295,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,3,same event delivered more than once in this batch
+replay-2026-11-06,2026-12-30 23:10:37.690325,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-06,2026-12-30 23:10:37.690350,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-06,2026-12-30 23:10:37.903627,cleansed,ridelink,late_rows,info,flagged,6,arrived 2+ days after service date
+replay-2026-11-06,2026-12-30 23:10:38.415722,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-11-06,2026-12-30 23:10:38.490363,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,61,left-padded to 4 characters
+replay-2026-11-06,2026-12-30 23:10:38.561431,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-11-06,2026-12-30 23:10:38.615558,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-11-06,2026-12-30 23:10:38.670223,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-11-06,2026-12-30 23:10:38.849923,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-11-06,2026-12-30 23:10:50.955128,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-11-06,2026-12-30 23:10:51.851365,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-11-06,2026-12-30 23:11:10.888764,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-11-06,2026-12-30 23:11:11.233287,curated,reconciliation,closed_month_unchanged,fail,passed,0,closed billing must equal the invoice
+replay-2026-11-06,2026-12-30 23:11:12.143829,curated,reconciliation,billing_reconciles,warn,passed,0,current - closed - late adjustments should be 0
+replay-2026-11-06,2026-12-30 23:11:12.452749,curated,reconciliation,late_boardings_after_close,info,flagged,131,"shown to Finance as adjustments, closed month untouched"
+replay-2026-11-06,2026-12-30 23:11:12.647163,curated,reconciliation,incomplete_trips,warn,flagged,161,of 3022 trips; late data may complete them
+replay-2026-11-06,2026-12-30 23:11:12.647187,curated,reconciliation,over_capacity_visits,info,flagged,255,real crowding signal; not capped
+replay-2026-11-06,2026-12-30 23:11:13.155896,curated,reconciliation,negative_load_visits,warn,flagged,348,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-11-07,2026-12-30 23:11:18.753688,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-07,2026-12-30 23:11:20.235506,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-07,2026-12-30 23:11:21.055101,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-07,2026-12-30 23:11:21.907237,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-07,2026-12-30 23:11:24.421298,cleansed,invoices,invoices_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-07,2026-12-30 23:11:27.300328,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-11-07,2026-12-30 23:11:27.452806,cleansed,shuttleops,new_field_door_id_present,info,flagged,1645,announced by the source and added to the contract
+replay-2026-11-07,2026-12-30 23:11:33.928118,cleansed,shuttleops,rows_read,info,passed,0,1645 new bronze rows
+replay-2026-11-07,2026-12-30 23:11:34.320612,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,13,same event delivered more than once in this batch
+replay-2026-11-07,2026-12-30 23:11:34.320639,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-07,2026-12-30 23:11:34.320671,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-07,2026-12-30 23:11:34.604816,cleansed,shuttleops,late_rows,info,flagged,51,arrived 2+ days after service date
+replay-2026-11-07,2026-12-30 23:11:35.466613,cleansed,shuttleops,unknown_vehicle,warn,flagged,1,"HHS 9999: 1 visits, 1 boardings (kept, billed)"
+replay-2026-11-07,2026-12-30 23:11:35.674861,cleansed,shuttleops,counts_sent_as_text,warn,flagged,79,"type drift, values cast safely"
+replay-2026-11-07,2026-12-30 23:11:35.840089,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,flagged,1,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-11-07,2026-12-30 23:11:35.938095,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-11-07,2026-12-30 23:11:36.026542,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,17,nearest stop on route within 150 m
+replay-2026-11-07,2026-12-30 23:11:51.768103,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-11-07,2026-12-30 23:11:51.768148,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-11-07,2026-12-30 23:11:54.668411,cleansed,ridelink,rows_read,info,passed,0,242 new bronze rows
+replay-2026-11-07,2026-12-30 23:11:54.893001,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,1,same event delivered more than once in this batch
+replay-2026-11-07,2026-12-30 23:11:54.893047,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-07,2026-12-30 23:11:54.893089,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-07,2026-12-30 23:11:55.049577,cleansed,ridelink,late_rows,info,flagged,4,arrived 2+ days after service date
+replay-2026-11-07,2026-12-30 23:11:55.606825,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-11-07,2026-12-30 23:11:55.864946,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,76,left-padded to 4 characters
+replay-2026-11-07,2026-12-30 23:11:55.970289,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-11-07,2026-12-30 23:11:56.027737,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-11-07,2026-12-30 23:11:56.091212,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-11-07,2026-12-30 23:11:56.367192,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-11-07,2026-12-30 23:12:05.241610,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-11-07,2026-12-30 23:12:06.162943,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-11-07,2026-12-30 23:12:21.438750,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-11-07,2026-12-30 23:12:22.016405,curated,reconciliation,closed_month_unchanged,fail,passed,0,closed billing must equal the invoice
+replay-2026-11-07,2026-12-30 23:12:22.832875,curated,reconciliation,billing_reconciles,warn,passed,0,current - closed - late adjustments should be 0
+replay-2026-11-07,2026-12-30 23:12:23.260760,curated,reconciliation,late_boardings_after_close,info,flagged,131,"shown to Finance as adjustments, closed month untouched"
+replay-2026-11-07,2026-12-30 23:12:23.883247,curated,reconciliation,incomplete_trips,warn,flagged,171,of 3313 trips; late data may complete them
+replay-2026-11-07,2026-12-30 23:12:23.883272,curated,reconciliation,over_capacity_visits,info,flagged,279,real crowding signal; not capped
+replay-2026-11-07,2026-12-30 23:12:24.050099,curated,reconciliation,negative_load_visits,warn,flagged,382,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-11-08,2026-12-30 23:12:30.780680,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-08,2026-12-30 23:12:31.936186,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-08,2026-12-30 23:12:32.869138,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-08,2026-12-30 23:12:34.981863,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-08,2026-12-30 23:12:36.253062,cleansed,invoices,invoices_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-08,2026-12-30 23:12:39.198856,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-11-08,2026-12-30 23:12:39.326844,cleansed,shuttleops,new_field_door_id_present,info,flagged,1171,announced by the source and added to the contract
+replay-2026-11-08,2026-12-30 23:12:43.153043,cleansed,shuttleops,rows_read,info,passed,0,1171 new bronze rows
+replay-2026-11-08,2026-12-30 23:12:43.481416,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,5,same event delivered more than once in this batch
+replay-2026-11-08,2026-12-30 23:12:43.481442,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-08,2026-12-30 23:12:43.481463,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-08,2026-12-30 23:12:43.808841,cleansed,shuttleops,late_rows,info,flagged,69,arrived 2+ days after service date
+replay-2026-11-08,2026-12-30 23:12:44.557894,cleansed,shuttleops,unknown_vehicle,warn,flagged,1,"HHS 9999: 1 visits, 0 boardings (kept, billed)"
+replay-2026-11-08,2026-12-30 23:12:44.668730,cleansed,shuttleops,counts_sent_as_text,warn,flagged,60,"type drift, values cast safely"
+replay-2026-11-08,2026-12-30 23:12:44.759153,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,passed,0,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-11-08,2026-12-30 23:12:44.900667,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-11-08,2026-12-30 23:12:45.003211,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,15,nearest stop on route within 150 m
+replay-2026-11-08,2026-12-30 23:13:09.719929,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-11-08,2026-12-30 23:13:09.720018,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-11-08,2026-12-30 23:13:13.953593,cleansed,ridelink,rows_read,info,passed,0,267 new bronze rows
+replay-2026-11-08,2026-12-30 23:13:14.271286,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,5,same event delivered more than once in this batch
+replay-2026-11-08,2026-12-30 23:13:14.271343,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-08,2026-12-30 23:13:14.271386,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-08,2026-12-30 23:13:14.610977,cleansed,ridelink,late_rows,info,flagged,4,arrived 2+ days after service date
+replay-2026-11-08,2026-12-30 23:13:15.220311,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-11-08,2026-12-30 23:13:15.375641,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,67,left-padded to 4 characters
+replay-2026-11-08,2026-12-30 23:13:15.443034,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-11-08,2026-12-30 23:13:15.526400,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-11-08,2026-12-30 23:13:15.575560,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-11-08,2026-12-30 23:13:15.752005,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-11-08,2026-12-30 23:13:24.100857,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-11-08,2026-12-30 23:13:24.981102,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-11-08,2026-12-30 23:13:41.041568,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-11-08,2026-12-30 23:13:42.611617,curated,reconciliation,closed_month_unchanged,fail,passed,0,closed billing must equal the invoice
+replay-2026-11-08,2026-12-30 23:13:43.510599,curated,reconciliation,billing_reconciles,warn,passed,0,current - closed - late adjustments should be 0
+replay-2026-11-08,2026-12-30 23:13:43.881758,curated,reconciliation,late_boardings_after_close,info,flagged,131,"shown to Finance as adjustments, closed month untouched"
+replay-2026-11-08,2026-12-30 23:13:44.745963,curated,reconciliation,incomplete_trips,warn,flagged,142,of 3528 trips; late data may complete them
+replay-2026-11-08,2026-12-30 23:13:44.745988,curated,reconciliation,over_capacity_visits,info,flagged,296,real crowding signal; not capped
+replay-2026-11-08,2026-12-30 23:13:44.911792,curated,reconciliation,negative_load_visits,warn,flagged,381,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-11-09,2026-12-30 23:13:51.024009,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-09,2026-12-30 23:13:52.146791,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-09,2026-12-30 23:13:54.483982,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-09,2026-12-30 23:13:55.524422,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-09,2026-12-30 23:13:56.718282,cleansed,invoices,invoices_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-09,2026-12-30 23:14:00.648808,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-11-09,2026-12-30 23:14:00.859315,cleansed,shuttleops,new_field_door_id_present,info,flagged,1144,announced by the source and added to the contract
+replay-2026-11-09,2026-12-30 23:14:04.970020,cleansed,shuttleops,rows_read,info,passed,0,1144 new bronze rows
+replay-2026-11-09,2026-12-30 23:14:05.203616,cleansed,shuttleops,duplicate_deliveries_removed,warn,flagged,11,same event delivered more than once in this batch
+replay-2026-11-09,2026-12-30 23:14:05.203642,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-09,2026-12-30 23:14:05.203664,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-09,2026-12-30 23:14:05.395545,cleansed,shuttleops,late_rows,info,flagged,44,arrived 2+ days after service date
+replay-2026-11-09,2026-12-30 23:14:05.951950,cleansed,shuttleops,unknown_vehicle,warn,passed,0,
+replay-2026-11-09,2026-12-30 23:14:06.053225,cleansed,shuttleops,counts_sent_as_text,warn,flagged,63,"type drift, values cast safely"
+replay-2026-11-09,2026-12-30 23:14:06.133667,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,flagged,1,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-11-09,2026-12-30 23:14:06.281728,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-11-09,2026-12-30 23:14:06.414999,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,12,nearest stop on route within 150 m
+replay-2026-11-09,2026-12-30 23:14:22.785944,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-11-09,2026-12-30 23:14:22.785984,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-11-09,2026-12-30 23:14:24.568978,cleansed,ridelink,rows_read,info,passed,0,247 new bronze rows
+replay-2026-11-09,2026-12-30 23:14:24.747024,cleansed,ridelink,duplicate_deliveries_removed,warn,flagged,2,same event delivered more than once in this batch
+replay-2026-11-09,2026-12-30 23:14:24.747048,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-09,2026-12-30 23:14:24.747070,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-09,2026-12-30 23:14:24.906605,cleansed,ridelink,late_rows,info,flagged,8,arrived 2+ days after service date
+replay-2026-11-09,2026-12-30 23:14:25.322861,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-11-09,2026-12-30 23:14:25.487233,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,58,left-padded to 4 characters
+replay-2026-11-09,2026-12-30 23:14:25.577678,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-11-09,2026-12-30 23:14:25.628686,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-11-09,2026-12-30 23:14:25.686720,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-11-09,2026-12-30 23:14:25.973452,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-11-09,2026-12-30 23:14:32.899967,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-11-09,2026-12-30 23:14:33.976464,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-11-09,2026-12-30 23:14:50.293058,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-11-09,2026-12-30 23:14:50.767301,curated,reconciliation,closed_month_unchanged,fail,passed,0,closed billing must equal the invoice
+replay-2026-11-09,2026-12-30 23:14:51.519972,curated,reconciliation,billing_reconciles,warn,passed,0,current - closed - late adjustments should be 0
+replay-2026-11-09,2026-12-30 23:14:51.810148,curated,reconciliation,late_boardings_after_close,info,flagged,131,"shown to Finance as adjustments, closed month untouched"
+replay-2026-11-09,2026-12-30 23:14:52.580784,curated,reconciliation,incomplete_trips,warn,flagged,145,of 3740 trips; late data may complete them
+replay-2026-11-09,2026-12-30 23:14:52.580809,curated,reconciliation,over_capacity_visits,info,flagged,320,real crowding signal; not capped
+replay-2026-11-09,2026-12-30 23:14:52.779109,curated,reconciliation,negative_load_visits,warn,flagged,408,alightings exceed boardings so far in trip (counter error); floored at 0
+replay-2026-11-10,2026-12-30 23:14:58.550707,cleansed,clients,clients_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-10,2026-12-30 23:15:01.242784,cleansed,routes,routes_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-10,2026-12-30 23:15:02.330085,cleansed,stops,stops_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-10,2026-12-30 23:15:03.075805,cleansed,vehicles,vehicles_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-10,2026-12-30 23:15:04.048189,cleansed,invoices,invoices_unchanged,info,passed,0,no new file version: table not rebuilt
+replay-2026-11-10,2026-12-30 23:15:06.462084,cleansed,shuttleops,unexpected_json_fields,warn,passed,0,
+replay-2026-11-10,2026-12-30 23:15:06.575164,cleansed,shuttleops,new_field_door_id_present,info,flagged,63,announced by the source and added to the contract
+replay-2026-11-10,2026-12-30 23:15:12.544915,cleansed,shuttleops,rows_read,info,passed,0,63 new bronze rows
+replay-2026-11-10,2026-12-30 23:15:12.918329,cleansed,shuttleops,duplicate_deliveries_removed,warn,passed,0,same event delivered more than once in this batch
+replay-2026-11-10,2026-12-30 23:15:12.918380,cleansed,shuttleops,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-10,2026-12-30 23:15:12.918406,cleansed,shuttleops,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-10,2026-12-30 23:15:13.154118,cleansed,shuttleops,late_rows,info,flagged,63,arrived 2+ days after service date
+replay-2026-11-10,2026-12-30 23:15:13.810390,cleansed,shuttleops,unknown_vehicle,warn,flagged,5,"HHS 9999: 5 visits, 18 boardings (kept, billed)"
+replay-2026-11-10,2026-12-30 23:15:13.932775,cleansed,shuttleops,counts_sent_as_text,warn,flagged,4,"type drift, values cast safely"
+replay-2026-11-10,2026-12-30 23:15:14.052934,cleansed,shuttleops,invalid_timestamp_date_from_trip,warn,passed,0,"unusable timestamp: date from trip_id, hour unknown"
+replay-2026-11-10,2026-12-30 23:15:14.249984,cleansed,shuttleops,trip_date_mismatch,warn,passed,0,local date differs from trip_id date
+replay-2026-11-10,2026-12-30 23:15:14.366332,cleansed,shuttleops,stop_inferred_from_gps,warn,flagged,2,nearest stop on route within 150 m
+replay-2026-11-10,2026-12-30 23:15:33.021858,cleansed,ridelink,unexpected_columns,warn,passed,0,
+replay-2026-11-10,2026-12-30 23:15:33.021890,cleansed,ridelink,missing_columns,fail,passed,0,
+replay-2026-11-10,2026-12-30 23:15:34.999334,cleansed,ridelink,rows_read,info,passed,0,7 new bronze rows
+replay-2026-11-10,2026-12-30 23:15:35.248400,cleansed,ridelink,duplicate_deliveries_removed,warn,passed,0,same event delivered more than once in this batch
+replay-2026-11-10,2026-12-30 23:15:35.248428,cleansed,ridelink,quarantined_rows,quarantine,passed,0,see the feed's quarantine table
+replay-2026-11-10,2026-12-30 23:15:35.248450,cleansed,ridelink,quarantine_rate_above_limit,fail,passed,0,0.00% vs limit 1.0%
+replay-2026-11-10,2026-12-30 23:15:35.362468,cleansed,ridelink,late_rows,info,flagged,7,arrived 2+ days after service date
+replay-2026-11-10,2026-12-30 23:15:35.736541,cleansed,ridelink,unknown_vehicle,warn,passed,0,
+replay-2026-11-10,2026-12-30 23:15:35.862260,cleansed,ridelink,stop_code_missing_leading_zero,warn,flagged,3,left-padded to 4 characters
+replay-2026-11-10,2026-12-30 23:15:36.025795,cleansed,ridelink,ambiguous_dst_local_time,warn,passed,0,fall-back hour; first occurrence assumed
+replay-2026-11-10,2026-12-30 23:15:36.095539,cleansed,ridelink,nonexistent_local_time,warn,passed,0,
+replay-2026-11-10,2026-12-30 23:15:36.158385,cleansed,ridelink,stop_name_mismatch,warn,passed,0,name differs from reference
+replay-2026-11-10,2026-12-30 23:15:36.381466,cleansed,ridelink,source_event_id_reused,warn,passed,0,same source id on different visits; not used as the key
+replay-2026-11-10,2026-12-30 23:15:47.401322,cleansed,badge_taps,unexpected_columns,warn,passed,0,
+replay-2026-11-10,2026-12-30 23:15:47.401360,cleansed,badge_taps,missing_columns,fail,passed,0,
+replay-2026-11-10,2026-12-30 23:15:49.448256,cleansed,badge_taps,duplicate_tap_id,warn,passed,0,
+replay-2026-11-10,2026-12-30 23:15:50.510037,cleansed,badge_taps,duplicate_tap_content,warn,flagged,2,"same badge, vehicle and second under two tap_ids"
+replay-2026-11-10,2026-12-30 23:15:56.879304,cleansed,badge_taps,badge_affiliation_inconsistent,warn,flagged,1798,badges (in this batch) whose affiliation changes between taps; rider-type reporting withheld
+replay-2026-11-10,2026-12-30 23:16:03.356410,curated,stop_events,fact_has_rows,fail,passed,0,
+replay-2026-11-10,2026-12-30 23:16:04.334999,curated,stop_events,fact_key_unique,fail,passed,0,changed event keys found more than once in the fact
+replay-2026-11-10,2026-12-30 23:16:25.412174,curated,reconciliation,ops_equals_billing,fail,passed,0,monthly boardings in Ops and Finance tables must agree
+replay-2026-11-10,2026-12-30 23:16:25.883922,curated,reconciliation,closed_month_unchanged,fail,passed,0,closed billing must equal the invoice
+replay-2026-11-10,2026-12-30 23:16:26.661533,curated,reconciliation,billing_reconciles,warn,passed,0,current - closed - late adjustments should be 0
+replay-2026-11-10,2026-12-30 23:16:27.016199,curated,reconciliation,late_boardings_after_close,info,flagged,131,"shown to Finance as adjustments, closed month untouched"
+replay-2026-11-10,2026-12-30 23:16:27.770167,curated,reconciliation,incomplete_trips,warn,flagged,88,of 3740 trips; late data may complete them
+replay-2026-11-10,2026-12-30 23:16:27.770192,curated,reconciliation,over_capacity_visits,info,flagged,323,real crowding signal; not capped
+replay-2026-11-10,2026-12-30 23:16:27.986786,curated,reconciliation,negative_load_visits,warn,flagged,370,alightings exceed boardings so far in trip (counter error); floored at 0

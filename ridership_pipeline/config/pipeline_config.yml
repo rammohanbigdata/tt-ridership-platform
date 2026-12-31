@@ -1,0 +1,208 @@
+# Pipeline settings, read and checked by PipelineConfigLoader when the pipeline starts.
+# Every setting is described in docs/how_to_guide.md, Part C (The settings file).
+
+data_quality:
+  max_quarantine_percent: 1.0
+  max_stop_distance_meters: 150
+
+billing:
+  default_rate_per_boarding: 1.85
+
+curated_cluster_by:
+  ops_route_stop_hour: [service_date, client_code]
+  route_day_capacity: [service_date, client_code]
+
+auto_loader_options:
+  cloudFiles.maxFilesPerTrigger: 1000
+
+alerts:
+  on_failure_email_variable: alert_email
+  timeout_minutes: 120
+  duration_warning_minutes: 60
+
+jobs:
+  ingestion:
+    description: "When {source} files land in {path}/: raw, then its cleansed table (one-to-one)."
+    one_job_per_source: true
+    tasks: [raw, cleansed]
+    file_arrival: {wait_after_last_change_seconds: 120, min_time_between_triggers_seconds: 300}
+    max_retries: 2
+  transformation:
+    description: Business logic, cleansed to curated, when a cleansed table it reads changes - integrity gate, Ops and Finance curated tables for the changed and affected dates, reconciliation checks, results.
+    tasks: [integrity_gate, curated, curated_checks, results]
+    table_update: {wait_after_last_change_seconds: 300, min_time_between_triggers_seconds: 900}
+    max_retries: 1
+  full_run:
+    description: Starts every ingestion job, then the transformation job, with no trigger - for CI/CD deploys, recovery and the fallback schedule. Each job it starts queues behind a triggered run of its own.
+    runs_jobs: [ingestion, transformation]
+    timeout_minutes: 720
+    duration_warning_minutes: 360
+  freshness:
+    description: Fails (and alerts) if a client in service has no data for yesterday; a trigger cannot notice a missing file.
+    tasks: [freshness]
+    schedule: {cron: "0 30 6 * * ?", timezone: America/Chicago}
+  schedule_fallback:
+    description: Paused unless the workspace has no triggers; then starts the full run at 5:00 AM CT.
+    tasks: [full_run]
+    schedule: {cron: "0 0 5 * * ?", timezone: America/Chicago, pause_status_variable: schedule_fallback_pause_status}
+    timeout_minutes: 720
+    duration_warning_minutes: 360
+  close_month:
+    description: Finance month-end close. Writes the closed snapshot once; refuses to overwrite.
+    tasks: [close_month]
+    parameters: [month]
+  teardown:
+    description: Drops the tables and checkpoints this pipeline wrote (schemas stay). Used by the teardown action.
+    tasks: [teardown]
+
+sources:
+  shuttleops:
+    type: event
+    path: landing/shuttleops
+    file_pattern: "*.jsonl"
+    format: json_lines
+    raw_table: shuttleops.shuttleops
+    cleansed_table: ridership.shuttleops_stop_event
+    quarantine_table: ridership.shuttleops_quarantine
+    conforms_to: stop_event
+    cluster_by: [service_date, client_code]
+    fields: [event_id, client_code, vehicle_id, trip_id, route_id, stop_id, event_ts, boardings, alightings,
+             gps, door_id]
+    cleansing:
+      columns:
+        source_event_id: event_id
+        client_code: client_code
+        vehicle_id: vehicle_id
+        route_id: route_id
+        trip_id: trip_id
+        stop_id: stop_id
+        boardings: boardings
+        alightings: alightings
+        door_id: door_id
+      timestamp: {column: event_ts, zone: utc,
+                  fallback_date_from_trip_id: {pattern: '-(\d{8})-', format: yyyyMMdd}}
+      stop_id: {infer_from_gps: {latitude: gps.lat, longitude: gps.lon}}
+      event_key: {prefix: "SO|", columns: [source_event_id]}
+      announced_new_fields: [door_id]
+
+  ridelink:
+    type: event
+    path: landing/ridelink
+    file_pattern: "*.csv"
+    format: csv
+    raw_table: ridelink.ridelink
+    cleansed_table: ridership.ridelink_stop_event
+    quarantine_table: ridership.ridelink_quarantine
+    conforms_to: stop_event
+    cluster_by: [service_date, client_code]
+    fields: [RecordID, VehNum, RouteName, RunNo, StopCode, StopName, ActivityDateTime, OnCount, OffCount]
+    client_from_file_prefix:
+      RideLink_APC_Export_: "CCT"
+    cleansing:
+      columns:
+        source_event_id: RecordID
+        vehicle_id: VehNum
+        route_name: RouteName
+        run_number: RunNo
+        stop_id: StopCode
+        stop_name: StopName
+        boardings: OnCount
+        alightings: OffCount
+      timestamp: {column: ActivityDateTime, zone: client_local, format: "MM/dd/yyyy hh:mm:ss a"}
+      event_key: {prefix: "RL|", hash: true,
+                  columns: [client_code, vehicle_id, route_id, run_number, stop_id, event_ts_local]}
+      stop_id: {pad_to: 4}
+
+  badge_taps:
+    type: event
+    path: landing/badge_taps
+    file_pattern: "*.csv"
+    format: csv
+    raw_table: badge_taps.badge_taps
+    cleansed_table: badge_taps.badge_tap
+    cluster_by: [service_date]
+    contains_personal_data: true
+    fields: [tap_id, client_code, badge_id, rider_email, affiliation, vehicle_id, tap_ts]
+    cleansing:
+      types: {vehicle_id: int}
+      timestamp: {column: tap_ts, zone: utc, as: tap_ts_utc}
+      deduplicate:
+        - {check: duplicate_tap_id, key: [tap_id]}
+        - {check: duplicate_tap_content, key: [badge_id, vehicle_id, tap_ts_utc],
+           details: "same badge, vehicle and second under two tap_ids"}
+      keep_columns: [tap_id, client_code, badge_id, rider_email, affiliation, vehicle_id, tap_ts_utc, service_date]
+      consistency_checks:
+        - {check: badge_affiliation_inconsistent, key: badge_id, column: affiliation,
+           details: "badges (in this batch) whose affiliation changes between taps; rider-type reporting withheld"}
+
+  clients:
+    type: reference
+    path: reference/clients
+    file_pattern: clients.csv
+    format: csv
+    raw_table: reference.clients
+    cleansed_table: reference.dim_client
+    fields: [client_code, client_name, timezone, source_system]
+    optional_fields: [service_start_date, service_end_date]
+    types: {service_start_date: date, service_end_date: date}
+    unique_keys: [[client_code]]
+    checks:
+      service_dates_in_order: "service_start_date IS NULL OR service_end_date IS NULL OR service_start_date <= service_end_date"
+
+  routes:
+    type: reference
+    path: reference/routes
+    file_pattern: routes.csv
+    format: csv
+    raw_table: reference.routes
+    cleansed_table: reference.dim_route
+    fields: [client_code, route_id, route_name]
+    unique_keys: [[client_code, route_id], [client_code, route_name]]
+
+  stops:
+    type: reference
+    path: reference/stops
+    file_pattern: stops.csv
+    format: csv
+    raw_table: reference.stops
+    cleansed_table: reference.dim_stop
+    fields: [client_code, stop_id, stop_name, latitude, longitude, route_id, stop_sequence]
+    types: {latitude: double, longitude: double, stop_sequence: int}
+    unique_keys: [[client_code, stop_id]]
+    checks:
+      coordinates_in_range: "latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180"
+      stop_sequence_positive: "stop_sequence > 0"
+
+  vehicles:
+    type: reference
+    path: reference/vehicles
+    file_pattern: vehicles_snapshot_*.csv
+    format: csv
+    raw_table: reference.vehicles
+    cleansed_table: reference.dim_vehicle
+    fields: [client_code, vehicle_id, make_model, seated_capacity, standing_capacity, wheelchair_positions,
+             in_service]
+    types: {vehicle_id: int, seated_capacity: int, standing_capacity: int, wheelchair_positions: int,
+            in_service: boolean}
+    unique_keys: [[client_code, vehicle_id, snapshot_date]]
+    checks:
+      capacity_not_negative: "seated_capacity >= 0 AND standing_capacity >= 0"
+      capacity_above_zero: "seated_capacity + standing_capacity > 0"
+    history: snapshot
+    derived_columns: {total_capacity: seated_capacity + standing_capacity}
+
+  invoices:
+    type: reference
+    path: reference/invoices
+    file_pattern: finance_*invoice*closed*.csv
+    format: csv
+    raw_table: reference.invoices
+    cleansed_table: reference.invoice_source
+    required: false
+    rebuild_curated_on_change: false
+    fields: [client_code, service_month, billed_boardings, rate_per_boarding, closed_on]
+    types: {billed_boardings: long, rate_per_boarding: "decimal(10,2)", closed_on: date}
+    unique_keys: [[client_code, service_month]]
+    checks:
+      boardings_and_rate_valid: "billed_boardings >= 0 AND rate_per_boarding > 0"
+      service_month_is_yyyy_mm: "service_month RLIKE '^[0-9]{4}-(0[1-9]|1[0-2])$'"

@@ -1,0 +1,11 @@
+.local_run/
+__pycache__/
+*.pyc
+.pytest_cache/
+.databricks/
+spark-warehouse/
+metastore_db/
+derby.log
+.venv/
+# extracted sample data (the zip itself is committed in the private repo)
+sample_data/tt_take_home_data/

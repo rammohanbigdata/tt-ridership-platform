@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Config-driven pipeline architecture</title>
+<meta name="claude:search" content="Architecture document for a generic, config-driven bus ridership pipeline on Databricks. A green header describing the framework and its capabilities, then the ridership use case, a coloured data-flow diagram from source files through raw, cleansed and curated layers to dashboards, Genie and Finance, then sections on tables, jobs, platform, releases, access, onboarding a new client without code, and what v1 leaves out. Also called a design doc or medallion architecture overview.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1614);--ink:light-dark(#10231f,#e9f1ee);--mut:light-dark(#4d615c,#a9bdb7);--rule:light-dark(#d6dfdc,#2c3b37);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--raw:light-dark(#eef1ee,#1b2421);--clean:light-dark(#e1f1e8,#16271f);--cur:light-dark(#eef7d8,#202a14);--use:light-dark(#dfe9e6,#17221f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,Helvetica,Arial,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;max-width:22ch}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:16px}
+h3{font-size:18px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:72ch}
+code{font:600 .9em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.hero{background:var(--green);color:#fff}
+.hero p{font-size:18px;color:#e6f5c8;max-width:70ch;margin-top:14px}.hero p+p{color:#cfe3dc;font-size:16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0;margin-top:28px;border-top:1px solid #3d7a6e}
+.figs div{padding:16px 18px 4px 0}.figs b{display:block;font:800 clamp(26px,3.4vw,38px)/1 "Inter Tight",Inter,sans-serif;color:var(--lime)}.figs span{display:block;font-size:14px;color:#cfe3dc;margin-top:6px;max-width:26ch}
+.caps-title{font-size:20px;color:#fff;margin:26px 0 12px}
+.caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.caps div{background:#0d5a4d;border-radius:10px;padding:12px 14px}
+.caps b{display:block;color:var(--lime);font:700 16px/1.2 "Inter Tight",Inter,sans-serif;margin-bottom:4px}
+.caps span{display:block;color:#d8e9e3;font-size:14px;line-height:1.4}
+.hero .usecase{margin-top:22px;padding-top:16px;border-top:1px solid #3d7a6e;color:#e6f5c8;max-width:none}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--lime);border-bottom:1px solid #c9dfa8}
+.nav a{flex:none;color:var(--green);font-weight:600;font-size:14px;text-decoration:none;padding:8px 12px;border-radius:999px;background:#fff}
+.nav a:focus-visible{outline:3px solid var(--coral)}
+figure{margin:0}.scroll{overflow-x:auto}
+.diagram{background:#fff;border-radius:14px;padding:12px;border:1px solid var(--rule)}
+svg{display:block;width:100%;min-width:900px;height:auto}
+figcaption{color:var(--mut);font-size:15px;margin-top:10px;max-width:90ch}
+section+section{border-top:1px solid var(--rule)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{padding:18px 20px;border-radius:12px;background:var(--use)}.card p{margin:0}
+.card.raw{background:var(--raw)}.card.clean{background:var(--clean)}.card.cur{background:var(--cur)}.card.warn{background:light-dark(#fff0ec,#2a1714)}
+.lead{font-size:17px;color:var(--mut);margin:-6px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--rule)}th{border-bottom:2px solid var(--green);font-weight:700}
+td:first-child code{color:var(--green);white-space:nowrap}
+:root[data-theme=dark] td:first-child code{color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) td:first-child code{color:var(--lime)}}
+.note{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:18px}
+.note div{padding:16px 20px;border-radius:12px;background:var(--cur)}.note div p{margin:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.steps li{padding:18px 20px;border-radius:12px;background:var(--clean)}
+.steps b{display:inline-block;background:var(--green);color:#fff;font:700 14px/1 "Inter Tight",Inter,sans-serif;padding:7px 11px;border-radius:999px;margin-bottom:10px}
+.steps strong{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:18px;margin-bottom:4px}
+.card ul,.note ul,.steps ul,ul.lead{margin:0;padding-left:1.15em}.card li,.note li,.steps li li{margin-bottom:4px}
+.hero ul{margin:16px 0 0;padding-left:1.15em;color:#e6f5c8;font-size:18px;max-width:72ch}.hero li{margin-bottom:4px}
+ul.lead li{margin-bottom:2px}
+.steps li li{background:none;padding:0;border-radius:0}
+.ask{margin-top:16px;padding:12px 16px;border-left:4px solid var(--coral);background:light-dark(#fff4f1,#241513);max-width:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}}
+@page{size:letter;margin:9mm 10mm}
+@media print{:root{color-scheme:light}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:8.9pt;line-height:1.32}.nav{display:none}.band{padding:8px 0}.hero{padding:16px 18px}h1{font-size:25pt}h2{font-size:14pt;margin-bottom:6px;break-after:avoid}h3{font-size:10pt;margin-bottom:3px}.hero p,.hero p+p,.hero ul{font-size:9.6pt;margin-top:6px}.caps-title{font-size:11pt;margin:8px 0 5px}.caps{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.caps div{padding:5px 8px}.caps b{font-size:9pt;margin-bottom:1px}.caps span{font-size:8pt;line-height:1.3}.hero .usecase{margin-top:8px;padding-top:6px}.steps b{padding:4px 8px;margin-bottom:5px;font-size:8.5pt}.steps strong{font-size:10pt;margin-bottom:2px}.ask{margin-top:8px;padding:6px 10px}th,td{padding:3px 8px 3px 0}.card li,.note li,.steps li li{margin-bottom:1px}.figs{margin-top:12px}.figs b{font-size:20pt}.figs span{font-size:8.5pt}.figs div{padding:8px 12px 2px 0}svg{min-width:0}.diagram{padding:6px}figcaption{font-size:8.5pt}table{font-size:8.6pt}th,td{padding:4px 9px 4px 0}.card,.steps>li,.note div{padding:7px 11px;break-inside:avoid}.grid,.steps,.note{gap:7px}.note{margin-top:8px}.lead{font-size:9.6pt;margin-bottom:8px}tr{break-inside:avoid}p{margin-bottom:6px}section+section{border-top:0}.keep{break-inside:avoid}.figs{grid-template-columns:repeat(4,minmax(0,1fr))}#tables td:first-child{white-space:nowrap}.lead{break-after:avoid}.steps li{break-inside:avoid}}
+</style></head><body>
+
+<header class="band hero"><div class="wrap">
+<h1>One config-driven pipeline for any data source</h1>
+<p>This is a general framework for loading and cleaning data files. You describe each data source in one settings file (the config): where its files land, what columns it has, how to clean it and how to check it. The framework does the rest the same way for every source, so a new source or a new client means changing settings, not writing code.</p>
+<h2 class="caps-title">What the framework does</h2>
+<div class="caps"><div><b>Add a source with settings</b><span>One config entry gives a new source its own job, tables and checks.</span></div><div><b>Jobs built for you</b><span>All 14 jobs come from the config, with triggers, retries, time limits and alerts.</span></div><div><b>Only new data, never twice</b><span>Each run reads only new files, and running again never counts anything twice.</span></div><div><b>Cleans any format</b><span>CSV or JSON, UTC or local time, any column names, plus built-in fixes.</span></div><div><b>Checks every file</b><span>Quality checks run on each new file; bad rows are put aside with a reason.</span></div><div><b>Keeps history</b><span>Every version of a reference file is kept, and changes are tracked by date.</span></div><div><b>Same code everywhere</b><span>CI/CD picks dev or prod; the code itself never changes.</span></div><div><b>Access built in</b><span>Each client sees only its own rows, and personal data stays hidden.</span></div></div>
+<p class="usecase"><b>The use case.</b> Transit Technologies runs a shared ridership product for three pilot clients. Two systems count the riders on their buses (ShuttleOps and RideLink) and send us files every day. Each client needs yesterday's numbers by 7 AM local time, Finance needs a billed month that never changes, account managers want to ask questions in Genie, and no client may see another client's data.</p>
+</div>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><a href="#flow">How data moves</a><a href="#tables">Tables</a><a href="#jobs">Jobs</a><a href="#access">Access</a><a href="#onboard">New clients</a></nav>
+
+<section class="band" id="flow"><div class="wrap">
+<h2>How data moves, from file to dashboard</h2>
+<figure><div class="scroll diagram">
+<svg viewBox="0 0 1200 540" role="img" aria-label="Files from ShuttleOps, RideLink and reference systems land in raw tables, are checked and cleaned into one table per source, then combined into five curated tables read by the Ops dashboard, Genie and Finance. Badge taps stop at a masked cleansed table, and the closed billing month is frozen." font-family="Inter, Helvetica, Arial, sans-serif" font-size="12.5">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#00463c"/></marker>
+<marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff6f59"/></marker></defs>
+<rect x="240" y="10" width="490" height="34" rx="17" fill="#00463c"/><text x="485" y="32" text-anchor="middle" fill="#fff" font-weight="700">Ingestion job, one per source: raw, then cleansed</text>
+<rect x="760" y="10" width="250" height="34" rx="17" fill="#e6f5c8" stroke="#00463c"/><text x="885" y="32" text-anchor="middle" fill="#00463c" font-weight="700">Transformation job</text>
+<rect x="10" y="56" width="210" height="396" rx="12" fill="#f4f6f4"/>
+<rect x="240" y="56" width="210" height="396" rx="12" fill="#eef1ee"/>
+<rect x="470" y="56" width="260" height="396" rx="12" fill="#e1f1e8"/>
+<rect x="760" y="56" width="250" height="396" rx="12" fill="#eef7d8"/>
+<rect x="1030" y="56" width="160" height="396" rx="12" fill="#dfe9e6"/>
+<g fill="#10231f" font-weight="800" font-size="15"><text x="24" y="80">Sources</text><text x="254" y="80">Raw</text><text x="484" y="80">Cleansed</text><text x="774" y="80">Curated</text><text x="1044" y="80">Who reads it</text></g>
+<g fill="#4d615c" font-size="11.5"><text x="24" y="96">files as they land</text><text x="254" y="96">kept as delivered</text><text x="484" y="96">checked and fixed</text><text x="774" y="96">business tables</text><text x="1044" y="96">people and tools</text></g>
+<g fill="#fff" stroke="#00463c" stroke-width="1.2">
+<rect x="22" y="110" width="168" height="46" rx="8"/><rect x="22" y="170" width="168" height="46" rx="8"/><rect x="22" y="230" width="168" height="46" rx="8"/><rect x="22" y="380" width="168" height="46" rx="8"/>
+<rect x="254" y="110" width="182" height="46" rx="8"/><rect x="254" y="170" width="182" height="46" rx="8"/><rect x="254" y="230" width="182" height="46" rx="8"/>
+<rect x="484" y="110" width="232" height="46" rx="8"/><rect x="484" y="170" width="232" height="46" rx="8"/><rect x="484" y="230" width="232" height="46" rx="8"/>
+<rect x="774" y="104" width="222" height="44" rx="8"/><rect x="774" y="160" width="222" height="44" rx="8"/><rect x="774" y="216" width="222" height="44" rx="8"/><rect x="774" y="272" width="222" height="44" rx="8"/>
+<rect x="1042" y="104" width="136" height="44" rx="8"/><rect x="1042" y="160" width="136" height="44" rx="8"/><rect x="1042" y="216" width="136" height="156" rx="8"/>
+</g>
+<rect x="484" y="300" width="232" height="46" rx="8" fill="#fff" stroke="#00463c" stroke-width="1.2" stroke-dasharray="5 4"/>
+<g fill="#fff0ec" stroke="#ff6f59" stroke-width="1.8"><rect x="254" y="380" width="182" height="46" rx="8"/><rect x="484" y="380" width="232" height="46" rx="8"/><rect x="774" y="328" width="222" height="44" rx="8"/></g>
+<g fill="#10231f" font-weight="700" font-size="13">
+<text x="34" y="130">ShuttleOps</text><text x="34" y="190">RideLink</text><text x="34" y="250">Reference files</text><text x="34" y="400">Badge taps</text>
+<text x="266" y="130">shuttleops</text><text x="266" y="190">ridelink</text><text x="266" y="250">&lt;source&gt;</text><text x="266" y="400">badge_taps</text>
+<text x="496" y="130">shuttleops_stop_event</text><text x="496" y="190">ridelink_stop_event</text><text x="496" y="250">clients, routes, stops, buses</text><text x="496" y="320">&lt;feed&gt;_quarantine</text><text x="496" y="400">badge_tap</text>
+<text x="786" y="123">ops_route_stop_hour</text><text x="786" y="179">route_day_capacity</text><text x="786" y="235">billing_monthly_current</text><text x="786" y="291">billing_adjustments</text><text x="786" y="347">billing_monthly_closed</text>
+<text x="1054" y="123">Ops dashboard</text><text x="1054" y="179">Genie space</text><text x="1054" y="290">Finance</text>
+</g>
+<g fill="#4d615c" font-size="11.5">
+<text x="34" y="146">JSON · UTC · RVU, HHS</text><text x="34" y="206">CSV · local time · CCT</text><text x="34" y="266">5 files, own folders</text><text x="34" y="416">CSV with rider email</text>
+<text x="266" y="146">every value as text</text><text x="266" y="206">every value as text</text><text x="266" y="266">every version kept</text>
+<text x="496" y="146">one row per stop visit</text><text x="496" y="206">one row per stop visit</text><text x="496" y="266">bus seats kept by date</text><text x="496" y="336">unusable rows + reason</text>
+<text x="786" y="139">riders, % full, by hour</text><text x="786" y="195">per route, per day</text><text x="786" y="251">moves as data arrives</text><text x="786" y="307">late riders after close</text>
+<text x="1054" y="139">client ops leads</text><text x="1054" y="195">account managers</text><text x="1054" y="308">monthly billing</text>
+</g>
+<g fill="#c43c27" font-size="11.5"><text x="266" y="416">no reader access</text><text x="496" y="416">email, badge ID hidden</text><text x="786" y="363">frozen at close</text></g>
+<g stroke="#00463c" stroke-width="1.6" fill="none">
+<path d="M190 133H252" marker-end="url(#a)"/><path d="M190 193H252" marker-end="url(#a)"/><path d="M190 253H252" marker-end="url(#a)"/>
+<path d="M436 133H482" marker-end="url(#a)"/><path d="M436 193H482" marker-end="url(#a)"/><path d="M436 253H482" marker-end="url(#a)"/>
+<path d="M716 133H746V350M716 193H746M716 253H746"/>
+<path d="M746 126H772" marker-end="url(#a)"/><path d="M746 182H772" marker-end="url(#a)"/><path d="M746 238H772" marker-end="url(#a)"/><path d="M746 294H772" marker-end="url(#a)"/><path d="M746 350H772" marker-end="url(#a)"/>
+<path d="M996 126H1040" marker-end="url(#a)"/><path d="M996 182H1040" marker-end="url(#a)"/><path d="M996 238H1040" marker-end="url(#a)"/><path d="M996 294H1040" marker-end="url(#a)"/><path d="M996 350H1040" marker-end="url(#a)"/>
+<path d="M460 193V323H482" stroke-dasharray="4 4" marker-end="url(#a)"/>
+</g>
+<g stroke="#ff6f59" stroke-width="1.8" fill="none"><path d="M190 403H252" marker-end="url(#c)"/><path d="M436 403H482" marker-end="url(#c)"/><path d="M716 403H760"/></g>
+<g fill="#00463c" font-size="10.5" font-weight="600"><text x="194" y="126">Auto Loader</text><text x="194" y="246">on change</text><text x="440" y="126">clean</text><text x="440" y="186">clean</text><text x="378" y="318">put aside</text></g>
+<text x="774" y="408" fill="#c43c27" font-weight="700" font-size="12.5">Stops here: no curated table, no dashboard, no Genie</text>
+<rect x="10" y="470" width="1180" height="56" rx="12" fill="#00463c"/>
+<text x="26" y="494" fill="#fff" font-weight="700" font-size="13.5">Unity Catalog on every layer: grants, a row filter per client, hidden rider data, lineage</text>
+<text x="26" y="514" fill="#e6f5c8" font-size="12">Catalogs raw_prod, cleansed_prod and curated_prod (and _dev), with one schema per source or area</text>
+</svg></div>
+<figcaption>Green is the normal path. Coral marks what we lock on purpose: rider data stops at the cleansed layer, and the closed billing month never moves. The dashed box holds rows we could not use, each with its reason.</figcaption></figure>
+</div></section>
+
+<section class="band" id="layers"><div class="wrap">
+<h2>Each layer does one job</h2>
+<div class="grid">
+<div class="card raw"><h3>Raw keeps what arrived</h3><ul><li>Every file is stored exactly as it came, with its arrival date and load time.</li><li>Every value is saved as text, so nothing is checked or rejected here.</li><li>A change in a source file never stops the load.</li><li>Everything after this can be rebuilt from raw.</li></ul></div>
+<div class="card clean"><h3>Cleansed decides what is true</h3><ul><li>Each source has its own clean table, written only by its own job.</li><li>One shared cleaner reads each source's settings from the config: columns, time zone, record ID and fixes.</li><li>No code is written for one vendor.</li><li>ShuttleOps records are matched by <code>event_id</code>; RideLink by bus, route, run, stop and time, because its <code>RecordID</code> is reused.</li></ul></div>
+<div class="card cur"><h3>Curated answers one question per table</h3><ul><li>Each table answers one business question.</li><li>Each run rebuilds only the client days that new files touched, so late data fixes the right day.</li><li>A closed billing month is never rebuilt.</li></ul></div>
+<div class="card warn"><h3>Problem rows are flagged, not dropped</h3><ul><li>All source checks run once, when raw becomes clean.</li><li>Rows we can't use are put aside with a reason, never deleted.</li><li>A bus missing from the bus list still counts for ridership.</li><li>Buses over 100% full stay in the data: crowding is a real problem.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="tables"><div class="wrap">
+<h2>Five tables answer five questions</h2>
+<p class="lead">Ops, account managers and Finance each read their own tables.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Table</th><th>One row per</th><th>Key columns</th><th>Question it answers</th><th>Refresh</th></tr></thead><tbody>
+<tr><td><code>ops_route_stop_hour</code></td><td>Client, local date, route, stop, hour</td><td>riders on and off, average and peak riders on board, peak % full, quality flags</td><td>Ops: how busy was each stop yesterday?</td><td>Daily</td></tr>
+<tr><td><code>route_day_capacity</code></td><td>Client, local date, route</td><td>riders, peak % full, stop visits over capacity, data-complete flag</td><td>Account managers: which routes were too full, and how did ridership change?</td><td>Daily</td></tr>
+<tr><td><code>billing_monthly_current</code></td><td>Client, month</td><td>billable riders, rate, amount, last arrival date</td><td>Finance: what is the count today?</td><td>Daily</td></tr>
+<tr><td><code>billing_monthly_closed</code></td><td>Client, month</td><td>billed riders, rate, closed on, closed by</td><td>Finance: what did we invoice?</td><td>Once, at close</td></tr>
+<tr><td><code>billing_adjustments</code></td><td>Client, closed month, arrival date</td><td>late riders, amount</td><td>Finance: what arrived after the close?</td><td>Daily</td></tr>
+</tbody></table></div>
+<div class="note keep">
+<div><h3>How we count</h3><ul><li>Riders on board = people who got on minus people who got off, added up stop by stop along a trip.</li><li>% full = riders on board divided by seats plus standing room on that date.</li><li>Events with no usable time count under "hour unknown", so Ops still matches billing.</li></ul></div>
+<div><h3>Why billing needs three tables</h3><ul><li>With the data we had by Nov 3, October matches the closed invoice exactly: 32,405 riders.</li><li>Files that came later add 131 riders, worth $242.35.</li><li>Finance sees them as an adjustment and decides whether to bill them.</li><li>Ops sees the updated count.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="jobs"><div class="wrap">
+<h2>Jobs start when files arrive, in time for 7 AM</h2>
+<ul class="lead"><li>7 AM Central (Cedar County) is the first deadline.</li><li>Data is ready a few minutes after a file lands.</li><li>A 5 AM run is kept, switched off, as a backup for workspaces without file triggers.</li></ul>
+<ol class="steps">
+<li><b>A file lands</b><strong>Ingestion job</strong><ul><li>One job per source, started when a file lands in its folder.</li><li>Loads raw, then the clean table, only if raw worked.</li><li>A broken source never holds up the others.</li></ul></li>
+<li><b>Clean data changes</b><strong>Transformation job</strong><ul><li>A separate job for the business logic.</li><li>Checks the combined tables, then rebuilds the curated tables for what changed.</li><li>If a key check fails, yesterday's numbers stay in place.</li></ul></li>
+<li><b>6:30 AM CT</b><strong>Freshness check</strong><ul><li>Alerts the on-call engineer if any client has no data for yesterday.</li><li>Leaves 30 minutes before the first deadline.</li></ul></li>
+<li><b>Month end</b><strong>Close job</strong><ul><li>Started by Finance at month end.</li><li>Saves the month's number once and refuses to overwrite it.</li></ul></li>
+</ol>
+<p class="ask"><b>To confirm:</b> both sources send files before 6 AM Central. The files show arrival dates, not times.</p>
+</div></section>
+
+<section class="band" id="platform"><div class="wrap">
+<h2>Cheap to run and easy to look after</h2>
+<div class="grid">
+<div class="card"><h3>Lakeflow Jobs with PySpark and SQL</h3><ul><li>Clear <code>MERGE</code> steps make it easy to test that a re-run never counts twice.</li><li>Every job is generated from one section of the config.</li><li>Declarative Pipelines would mean less code, and win if sources grow fast.</li></ul></div>
+<div class="card"><h3>Serverless compute</h3><ul><li>The jobs need minutes a day, so no cluster sits waiting.</li><li>Dashboards and Genie share one small SQL warehouse that turns off when idle.</li><li>Tags and a budget alert track the cost.</li></ul></div>
+<div class="card"><h3>Tables sorted by client and date</h3><ul><li>Liquid clustering by client and date suits the client filter and the daily rebuilds.</li><li>At this size, partitions would only create many small files.</li></ul></div>
+<div class="card"><h3>An easy path to real time</h3><ul><li>Auto Loader already reads only new files; running it more often cuts the delay.</li><li>The real blocker is the sources: they would have to send events, not daily files.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="releases"><div class="wrap">
+<h2>Every change is tested before it reaches prod</h2>
+<div class="grid">
+<div class="card"><h3>Pull request</h3><ul><li>Code checks and fast tests run in seconds.</li><li>Then the unit tests run on a small Spark session.</li><li>The bundle is validated for dev and prod.</li><li>Tests cover the clock change, duplicates, bad times, capacity changes and re-runs.</li></ul></div>
+<div class="card"><h3>Dev</h3><ul><li>Deploys to <code>raw_dev</code>, <code>cleansed_dev</code> and <code>curated_dev</code>, and runs the whole pipeline.</li><li>Every run checks itself before anyone reads the numbers.</li><li>October must match the invoice, and Ops must match Finance.</li></ul></div>
+<div class="card"><h3>Prod</h3><ul><li>Deploys only after a reviewer approves.</li><li>The same bundle goes to <code>raw_prod</code>, <code>cleansed_prod</code> and <code>curated_prod</code>.</li><li>A service account runs the jobs; people cannot write to prod.</li><li>At pilot size, the dev run is the rehearsal.</li></ul></div>
+<div class="card"><h3>Monitoring and recovery</h3><ul><li>Every check is saved in <code>curated_&lt;env&gt;.audit.dq_results</code>.</li><li>Each job runs one at a time, has a time limit, and emails the team if it fails or runs slow.</li><li>To recover: deploy the previous release, then restore the table's earlier version or rebuild it from raw.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="access"><div class="wrap">
+<h2>Clients only ever see their own data</h2>
+<div class="grid">
+<div class="card"><h3>A filter on every client table</h3><ul><li>A row filter on every client table checks which group the reader is in.</li><li>Groups come from a mapping table, so a new client is one row and one group.</li><li>Dashboards use each viewer's own permissions; a shared login would skip the filter.</li></ul></div>
+<div class="card"><h3>Genie sees one curated table</h3><ul><li>Only <code>route_day_capacity</code>, plus agreed definitions and example questions.</li><li>No raw, cleansed, billing or rider data.</li><li>Each account manager sees only their own clients.</li></ul></div>
+<div class="card warn"><h3>Rider data stays locked</h3><ul><li>Rider data has its own tables with separate permissions.</li><li>Email and badge ID are hidden.</li><li>Riverton's frequent-rider list is declined until there is a written purpose and privacy approval.</li></ul></div>
+<div class="card warn"><h3>Rider-type reports wait for a fix</h3><ul><li>1,798 of 1,800 badges switch between student, faculty and staff from tap to tap.</li><li>Once Riverton fixes this, we can offer totals by type, with very small groups hidden.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band keep" id="onboard"><div class="wrap">
+<h2>A new client needs no code</h2>
+<p class="lead">Everything that changes per client or per source lives in data or in the config file. The code never names a client or a vendor. A fourth client on ShuttleOps is one row in <code>clients.csv</code>, its routes and stops, and an access group.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>To add</th><th>What you change</th><th>Code?</th></tr></thead><tbody>
+<tr><td>A client on ShuttleOps or RideLink</td><td>One row in <code>clients.csv</code> (time zone, which system, start date), plus its routes, stops and buses in the reference files. A RideLink client also gets its file-name start in the config</td><td>No</td></tr>
+<tr><td>Access for the client's ops leads</td><td>A group for them, and one row in the client-access table. The row filter and grants stay as they are</td><td>No</td></tr>
+<tr><td>A new reference list</td><td>One config entry: folder, file name, columns and keys. Its job is generated from the config</td><td>No</td></tr>
+<tr><td>A new bus system</td><td>One config entry: which column is which, its time zone, how to tell records apart, and which fixes it needs. Its job, checks and place in the curated tables follow</td><td>No</td></tr>
+<tr><td>A new kind of data problem</td><td>One fix added to the shared cleaner. After that, every source can switch it on in the config</td><td>Once</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band keep" id="later"><div class="wrap">
+<h2>Left out of v1, and when to add it</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Not building</th><th>Why</th><th>Build it when</th></tr></thead><tbody>
+<tr><td>Continuous streaming</td><td>Sources send daily files</td><td>Someone needs data within minutes, and sources can send events</td></tr>
+<tr><td>Reports about single riders</td><td>Privacy risk, and rider types are unreliable</td><td>The purpose is approved and the source is fixed</td></tr>
+<tr><td>Automatic re-invoicing</td><td>Billing late riders is Finance's decision</td><td>Finance sets a limit and a process</td></tr>
+<tr><td>One workspace per client</td><td>Three times the work for three pilots</td><td>A contract requires full separation</td></tr>
+<tr><td>Re-cleaning put-aside rows automatically after a reference fix</td><td>No rows were put aside in the sample; they stay in raw and in the put-aside table, so they can be cleaned again later</td><td>Reference data often arrives after the trips</td></tr>
+<tr><td>A command to reload a date range</td><td>Teardown and a fresh deploy reload all two weeks</td><td>There is too much history to reload at once</td></tr>
+<tr><td>Versioned data contracts with vendors</td><td>Two vendors; a new field gives a warning and waits in raw until added</td><td>A third vendor, or a format change without warning</td></tr>
+<tr><td>Genie, dashboards and budget tags as code</td><td>One pilot workspace, set up once by hand</td><td>A second workspace must match the first</td></tr>
+<tr><td>Forecasts and a custom portal</td><td>Nobody asked; trusted daily numbers come first</td><td>The pilots use the daily dashboard regularly</td></tr>
+</tbody></table></div>
+</div></section>
+
+<script>{for(const t of document.querySelectorAll('.stack')){const h=[...t.rows[0].cells].map(c=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>c.dataset.l=h[i])}}</script>
+</body></html>

@@ -1,0 +1,69 @@
+# Databricks Asset Bundle: the ridership jobs, deployed to dev and prod.
+# Nothing environment-specific is written here: CI/CD supplies it. Each GitHub Environment
+# (dev, prod) holds its workspace (DATABRICKS_HOST and the service principal's
+# DATABRICKS_CLIENT_ID / DATABRICKS_CLIENT_SECRET secrets, or DATABRICKS_TOKEN as a fallback)
+# and its variables (ENVIRONMENT, ALERT_EMAIL), which the workflow passes as --var. From a laptop, pass the same --var values.
+# Every task runs databricks_job_entrypoint.py on serverless compute with a different "step".
+bundle:
+  name: tt_ridership
+
+# Every job is generated from the jobs and sources sections of
+# ridership_pipeline/config/pipeline_config.yml (python pipeline_cli.py bundle-jobs).
+include:
+  - resources/*.yml
+
+variables:
+  environment:
+    description: >-
+      Suffix of every catalog: raw_dev, cleansed_dev, curated_dev. No default: CI/CD
+      passes it from the GitHub Environment, so a deploy can never land in the wrong environment.
+  trigger_pause_status:
+    description: >-
+      UNPAUSED starts the feed jobs when their files land and the curated job when a cleansed table or
+      dimension changes. The dev target sets it to PAUSED.
+    default: UNPAUSED
+  schedule_fallback_pause_status:
+    description: >-
+      UNPAUSED adds a fixed 5:00 AM CT full run, for a workspace without file arrival or table
+      update triggers (set trigger_pause_status to PAUSED then). Paused by default.
+    default: PAUSED
+  alert_email:
+    description: >-
+      Who every job emails when it fails or runs past its duration warning: a team list, not a
+      person. No default: CI/CD passes the GitHub Environment's ALERT_EMAIL variable.
+  run_as_service_principal:
+    description: >-
+      The application ID of the service principal the prod jobs run as. CI/CD passes the
+      DATABRICKS_CLIENT_ID it deploys with; only the prod target uses it.
+    default: ""
+
+sync:
+  exclude:
+    - sample_data/**
+    - .local_run/**
+    - results/**
+    - tests/**
+    - docs/**
+
+targets:
+  # A target sets only how the bundle is deployed. The workspace comes from DATABRICKS_HOST and
+  # the environment from --var, both given by CI/CD per GitHub Environment. With one Free
+  # Edition workspace, dev and prod share it and are told apart by the catalogs' suffix
+  # (raw_dev, raw_prod); with a workspace per environment, only DATABRICKS_HOST differs.
+  dev:
+    # Not "mode: development": it puts "[dev <user>] " before every job name, and ignores an
+    # empty name_prefix. Its one behaviour we need, nothing starting by itself, is set here:
+    default: true
+    variables:
+      trigger_pause_status: PAUSED      # file arrival and table update triggers
+    presets:
+      trigger_pause_status: PAUSED      # schedules (freshness) and anything else
+    # The deploy workflow runs the pipeline itself in dev (full_run).
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    # Prod always runs as the service principal, whoever deploys: a deploy from a laptop cannot
+    # make the jobs run as a person. The workflow refuses to deploy prod without it.
+    run_as:
+      service_principal_name: ${var.run_as_service_principal}

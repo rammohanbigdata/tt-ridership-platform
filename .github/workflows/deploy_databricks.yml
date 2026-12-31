@@ -1,0 +1,187 @@
+# Everything that touches the Databricks workspace, chosen by the "action" input:
+#   deploy    platform setup (as the platform admin), deploy the bundle, upload the sample
+#             data, run the pipeline, publish results
+#   teardown  drop the pipeline's tables and remove the jobs (type the target name to confirm);
+#             catalogs, schemas and the volume stay: they belong to the platform admin
+# A push to main deploys dev. prod runs only after the required reviewer on the
+# "prod" GitHub environment approves.
+name: Databricks
+on:
+  push:
+    branches: [main]
+    paths: [ridership_pipeline/**, resources/**, databricks_job_entrypoint.py, databricks.yml]
+  workflow_dispatch:
+    inputs:
+      action: { type: choice, options: [deploy, teardown], default: deploy }
+      target: { type: choice, options: [dev, prod], default: dev }
+      confirm_teardown: { description: "teardown: type the target name again to confirm", default: "" }
+
+permissions:
+  contents: read
+
+concurrency: databricks-${{ inputs.target || 'dev' }}
+
+jobs:
+  databricks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment: ${{ inputs.target || 'dev' }}
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      SP_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      SP_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      PERSONAL_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      # The platform admin's credential: used only by the "Platform setup" step, never by the jobs.
+      PLATFORM_CLIENT_ID: ${{ secrets.PLATFORM_CLIENT_ID }}
+      PLATFORM_CLIENT_SECRET: ${{ secrets.PLATFORM_CLIENT_SECRET }}
+      PLATFORM_TOKEN: ${{ secrets.PLATFORM_TOKEN }}
+      PLATFORM_READERS: ${{ vars.PLATFORM_READERS }}
+      SQL_WAREHOUSE_ID: ${{ vars.SQL_WAREHOUSE_ID }}
+      TT_DATA_URL: ${{ secrets.TT_DATA_URL }}
+      ACTION: ${{ inputs.action || 'deploy' }}
+      TARGET: ${{ inputs.target || 'dev' }}
+      # Secrets and variables come from the GitHub Environment named by the target, so each
+      # environment brings its own workspace and environment name (the catalogs' suffix).
+      ENVIRONMENT: ${{ vars.ENVIRONMENT || inputs.target || 'dev' }}
+      TRIGGER_PAUSE_STATUS: ${{ vars.TRIGGER_PAUSE_STATUS }}
+      SCHEDULE_FALLBACK_PAUSE_STATUS: ${{ vars.SCHEDULE_FALLBACK_PAUSE_STATUS }}
+      ALERT_EMAIL: ${{ vars.ALERT_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: databricks/setup-cli@50445f58300e35bc0d52e91cd1831ee3c7a0e17b   # v1.34.0, pinned by commit: a moved tag cannot change what runs with the secrets
+
+      - name: Platform setup - catalogs, schemas, volume and grants (platform admin credential)
+        # Runs on every deploy, before the bundle, as the platform admin: the pipeline principal
+        # creates only tables. Every statement is IF NOT EXISTS or a GRANT, so a repeat changes
+        # nothing and takes seconds; a new source in the config gets its schemas here.
+        # Runs before "Choose how to sign in", so the pipeline credential is not set yet.
+        if: env.ACTION != 'teardown'
+        run: |
+          set -euo pipefail
+          if [ -n "$PLATFORM_CLIENT_ID" ] && [ -n "$PLATFORM_CLIENT_SECRET" ]; then
+            export DATABRICKS_CLIENT_ID="$PLATFORM_CLIENT_ID" DATABRICKS_CLIENT_SECRET="$PLATFORM_CLIENT_SECRET"
+          elif [ -n "$PLATFORM_TOKEN" ]; then
+            export DATABRICKS_TOKEN="$PLATFORM_TOKEN"
+          else
+            echo "::error::Add the platform admin credential: PLATFORM_CLIENT_ID and PLATFORM_CLIENT_SECRET, or PLATFORM_TOKEN"; exit 1
+          fi
+          pip install -q pyyaml
+          WAREHOUSE_ID="${SQL_WAREHOUSE_ID:-$(databricks warehouses list --output json | jq -r '.[0].id // empty')}"
+          if [ -z "$WAREHOUSE_ID" ]; then echo "::error::No SQL warehouse: set the SQL_WAREHOUSE_ID variable"; exit 1; fi
+          ARGUMENTS="--environment $ENVIRONMENT"
+          # Grants go to the pipeline's service principal; with the personal-token fallback the
+          # jobs run as a person who already has access, so there is nobody to grant to.
+          if [ -n "$SP_CLIENT_ID" ]; then ARGUMENTS="$ARGUMENTS --pipeline-principal $SP_CLIENT_ID"; fi
+          if [ -n "$PLATFORM_READERS" ]; then ARGUMENTS="$ARGUMENTS --readers $PLATFORM_READERS"; fi
+          python pipeline_cli.py platform-sql $ARGUMENTS | sed 's/;$//' | while IFS= read -r STATEMENT; do
+            RESPONSE=$(databricks api post /api/2.0/sql/statements --json "$(jq -n --arg warehouse "$WAREHOUSE_ID" \
+              --arg statement "$STATEMENT" '{warehouse_id: $warehouse, statement: $statement, wait_timeout: "50s"}')")
+            STATE=$(echo "$RESPONSE" | jq -r '.status.state')
+            STATEMENT_ID=$(echo "$RESPONSE" | jq -r '.statement_id')
+            while [ "$STATE" = "PENDING" ] || [ "$STATE" = "RUNNING" ]; do   # a cold warehouse is still starting
+              sleep 5
+              RESPONSE=$(databricks api get "/api/2.0/sql/statements/$STATEMENT_ID")
+              STATE=$(echo "$RESPONSE" | jq -r '.status.state')
+            done
+            if [ "$STATE" != "SUCCEEDED" ]; then
+              echo "::error::Platform setup failed on: $STATEMENT -> $(echo "$RESPONSE" | jq -c '.status')"; exit 1
+            fi
+            echo "done: $STATEMENT"
+          done
+
+      - name: Choose how to sign in to Databricks
+        # A service principal (OAuth) when its secrets exist, otherwise the personal token.
+        # Only one method is set, because the CLI refuses more than one.
+        run: |
+          if [ -n "$SP_CLIENT_ID" ] && [ -n "$SP_CLIENT_SECRET" ]; then
+            echo "DATABRICKS_CLIENT_ID=$SP_CLIENT_ID" >> "$GITHUB_ENV"
+            echo "DATABRICKS_CLIENT_SECRET=$SP_CLIENT_SECRET" >> "$GITHUB_ENV"
+            echo "Signing in as service principal $SP_CLIENT_ID"
+          elif [ -n "$PERSONAL_TOKEN" ]; then
+            echo "DATABRICKS_TOKEN=$PERSONAL_TOKEN" >> "$GITHUB_ENV"
+            echo "::warning::Signing in with a personal token. Add DATABRICKS_CLIENT_ID and DATABRICKS_CLIENT_SECRET to run as a service principal."
+          else
+            echo "::error::Add DATABRICKS_CLIENT_ID and DATABRICKS_CLIENT_SECRET (or DATABRICKS_TOKEN) to secrets"; exit 1
+          fi
+
+      - name: Resolve parameters
+        run: |
+          echo "VOLUME=dbfs:/Volumes/raw_${ENVIRONMENT}/landing/files" >> "$GITHUB_ENV"
+          VARS="--var environment=$ENVIRONMENT"
+          if [ -z "$ALERT_EMAIL" ]; then echo "::error::Set the ALERT_EMAIL variable: every job emails it on failure"; exit 1; fi
+          VARS="$VARS --var alert_email=$ALERT_EMAIL"
+          if [ "$TARGET" = "prod" ]; then
+            if [ -z "$SP_CLIENT_ID" ]; then echo "::error::Prod runs as the service principal: add DATABRICKS_CLIENT_ID"; exit 1; fi
+            VARS="$VARS --var run_as_service_principal=$SP_CLIENT_ID"
+          fi
+          if [ -n "$TRIGGER_PAUSE_STATUS" ]; then VARS="$VARS --var trigger_pause_status=$TRIGGER_PAUSE_STATUS"; fi
+          # The dev target pauses every trigger, so CI/CD runs the pipeline itself there. With live
+          # triggers (prod), the ingestion and transformation jobs pick up uploaded files on their own, and a
+          # parallel full run would only compete with them.
+          if [ "$TARGET" = "dev" ] || [ "$TRIGGER_PAUSE_STATUS" = "PAUSED" ]; then
+            echo "TRIGGERS_LIVE=false" >> "$GITHUB_ENV"
+          else
+            echo "TRIGGERS_LIVE=true" >> "$GITHUB_ENV"
+          fi
+          if [ -n "$SCHEDULE_FALLBACK_PAUSE_STATUS" ]; then VARS="$VARS --var schedule_fallback_pause_status=$SCHEDULE_FALLBACK_PAUSE_STATUS"; fi
+          echo "VARS=$VARS" >> "$GITHUB_ENV"
+          if [ ! -f sample_data/tt_take_home_data.zip ] && [ -n "$TT_DATA_URL" ]; then
+            curl -fsSL "$TT_DATA_URL" -o sample_data/tt_take_home_data.zip
+          fi
+
+      - name: Deploy bundle
+        # Databricks refuses the transformation job's table update trigger while a table it watches
+        # does not exist. On an environment's first deploy (or after a teardown) the jobs are deployed
+        # without that trigger, the pipeline runs and creates the tables, and the last step deploys
+        # again with it.
+        run: |
+          pip install -q pyyaml
+          if [ "$ACTION" != "teardown" ]; then
+            for TABLE in $(python pipeline_cli.py bundle-jobs --list-watched-tables | sed "s|\${var.environment}|$ENVIRONMENT|"); do
+              EXISTS=$(databricks api get "/api/2.1/unity-catalog/tables/$TABLE/exists" 2>/dev/null | jq -r '.table_exists // false' || echo false)
+              if [ "$EXISTS" != "true" ]; then
+                echo "::notice::$TABLE does not exist yet: deploying without the table update trigger, then again after the run"
+                python pipeline_cli.py bundle-jobs --without-table-update-trigger
+                echo "DEPLOY_TABLE_TRIGGER_AFTER_RUN=true" >> "$GITHUB_ENV"
+                echo "TRIGGERS_LIVE=false" >> "$GITHUB_ENV"   # nothing would start the transformation job: run it here
+                break
+              fi
+            done
+          fi
+          databricks bundle validate -t "$TARGET" $VARS
+          databricks bundle deploy -t "$TARGET" $VARS
+
+      - name: Deploy - upload sample data and run the pipeline
+        if: env.ACTION == 'deploy'
+        run: |
+          python pipeline_cli.py stage --output /tmp/stage
+          databricks fs cp -r --overwrite /tmp/stage "$VOLUME"
+          if [ "$TRIGGERS_LIVE" = "true" ]; then
+            echo "Triggers are live: the ingestion jobs and tt_ridership_transformation process the uploaded files" >> "$GITHUB_STEP_SUMMARY"
+          else
+            databricks bundle run -t "$TARGET" $VARS tt_ridership_full_run
+          fi
+
+      - name: Deploy again with the table update trigger (first deploy only)
+        if: env.DEPLOY_TABLE_TRIGGER_AFTER_RUN == 'true'
+        run: |
+          git checkout -- resources/generated_jobs.yml
+          databricks bundle deploy -t "$TARGET" $VARS
+
+      - name: Publish results to this run's summary page
+        if: ${{ always() && env.ACTION != 'teardown' }}
+        run: |
+          echo "Target: $TARGET · environment: $ENVIRONMENT · catalogs: raw_$ENVIRONMENT, cleansed_$ENVIRONMENT, curated_$ENVIRONMENT" >> "$GITHUB_STEP_SUMMARY"
+          databricks fs cat "$VOLUME/results/summary.md" >> "$GITHUB_STEP_SUMMARY" \
+            || echo "No results yet" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Teardown - drop the pipeline tables and remove jobs
+        if: env.ACTION == 'teardown'
+        run: |
+          if [ "${{ inputs.confirm_teardown }}" != "$TARGET" ]; then
+            echo "confirm_teardown must equal '$TARGET'. Nothing was removed."; exit 1
+          fi
+          databricks bundle run -t "$TARGET" $VARS tt_ridership_teardown
+          databricks bundle destroy -t "$TARGET" $VARS --auto-approve
